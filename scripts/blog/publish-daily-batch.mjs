@@ -256,7 +256,7 @@ export async function runDailyBatch(options = {}) {
         { attempts: 2, label: `research:${topicPlan.slug}` }
       );
 
-      const draftArticle = await withSafeRetries(
+      let draftArticle = await withSafeRetries(
         () =>
           generateArticleFromResearch({
             topicPlan,
@@ -280,10 +280,43 @@ export async function runDailyBatch(options = {}) {
       });
 
       // Evaluate against strict 100-point editorial & SEO rubric (min score: 90)
-      const audit = evaluateArticleQuality(draftArticle, {
+      let audit = evaluateArticleQuality(draftArticle, {
         existingArticles,
         batchSiblings,
       });
+
+      // If AI draft falls just short of 90 (e.g. minor word count or SEO length miss), run 1 targeted revision pass
+      const hasAiKey = Boolean(
+        process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY || process.env.ANTHROPIC_API_KEY
+      );
+      if (!audit.passed && hasAiKey && audit.failureReasons.length > 0) {
+        console.warn(
+          `[daily-batch] First draft scored ${audit.totalScore}/100 — running 1 targeted editorial revision pass (${audit.failureReasons.join("; ")})`
+        );
+        const revised = await withSafeRetries(
+          () =>
+            generateArticleFromResearch({
+              topicPlan,
+              category: catInfo,
+              dossier,
+              existingArticles: [...existingArticles, ...batchSiblings],
+              batchDateLA: laInfo.dateStr,
+              featured: idx === 0,
+              editorialPriority: 95 - idx * 4,
+              revisionFeedback: audit.failureReasons,
+            }),
+          { attempts: 2, label: `revise:${topicPlan.slug}` }
+        );
+        revised.featuredImage = draftArticle.featuredImage;
+        const revisedAudit = evaluateArticleQuality(revised, {
+          existingArticles,
+          batchSiblings,
+        });
+        if (revisedAudit.totalScore > audit.totalScore) {
+          draftArticle = revised;
+          audit = revisedAudit;
+        }
+      }
 
       draftArticle.wordCount = audit.wordCount;
       draftArticle.readingTimeMinutes = Math.max(4, Math.ceil(audit.wordCount / 220));

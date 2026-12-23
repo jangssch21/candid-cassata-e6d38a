@@ -47,11 +47,18 @@ function selectInternalLinks(category, existingArticles = []) {
   return links;
 }
 
-function buildGenerationPrompt({ topicPlan, category, dossier, internalLinks }) {
+function buildGenerationPrompt({ topicPlan, category, dossier, internalLinks, revisionFeedback = [] }) {
+  const revisionBlock =
+    revisionFeedback.length > 0
+      ? `\nIMPORTANT — REVISION FIXES REQUIRED (previous draft scored below 90/100; fix EVERY issue below):\n${revisionFeedback
+          .map((r, i) => `${i + 1}. ${r}`)
+          .join("\n")}\n`
+      : "";
+
   return `You are a senior medical insurance research analyst, technical SEO strategist, and plain-English consumer educator writing for Ultra Pro One Insurance Solutions (California Licensed Insurance Brokerage, CDI #6020496).
 
 Write ONE comprehensive, accurate, people-first medical insurance article as a single valid JSON object.
-
+${revisionBlock}
 TARGET SPECIFICATION:
 - Headline / Topic: ${topicPlan.title}
 - Category: ${category.name} (${category.slug})
@@ -140,53 +147,102 @@ function parseJsonResponse(rawText) {
   return JSON.parse(cleaned);
 }
 
+async function discoverAvailableGeminiModels(apiKey) {
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`
+    );
+    if (!res.ok) return [];
+    const data = await res.json();
+    const models = (data.models || [])
+      .filter(
+        (m) =>
+          Array.isArray(m.supportedGenerationMethods) &&
+          m.supportedGenerationMethods.includes("generateContent") &&
+          /^models\/gemini-/i.test(m.name) &&
+          !/(embedding|imagen|tts|audio|live|veo|robotics|computer-use)/i.test(m.name)
+      )
+      .map((m) => m.name.replace(/^models\//, ""));
+
+    // Prefer flash / flash-lite models first (fast, high quota, great JSON adherence)
+    return models.sort((a, b) => {
+      const aFlash = /flash/i.test(a) ? 0 : 1;
+      const bFlash = /flash/i.test(b) ? 0 : 1;
+      if (aFlash !== bFlash) return aFlash - bFlash;
+      return b.localeCompare(a);
+    });
+  } catch {
+    return [];
+  }
+}
+
 async function callGemini(prompt) {
   const apiKey = process.env.GEMINI_API_KEY;
-  const candidateModels = [
-    process.env.GEMINI_MODEL || "gemini-2.5-flash",
-    "gemini-2.0-flash",
-    "gemini-2.5-pro",
+  const preferredModels = [
+    process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+    "gemini-3.5-flash",
+    "gemini-3.0-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-2.5-flash",
   ].filter((m, idx, arr) => m && arr.indexOf(m) === idx);
 
-  let lastError = null;
-  for (const model of candidateModels) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
-      apiKey
-    )}`;
+  const tryModels = async (models) => {
+    let lastError = null;
+    for (const model of models) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
+        apiKey
+      )}`;
 
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.35,
-          maxOutputTokens: 16384,
-          responseMimeType: "application/json",
-        },
-      }),
-    });
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.35,
+            maxOutputTokens: 16384,
+            responseMimeType: "application/json",
+          },
+        }),
+      });
 
-    if (!res.ok) {
-      const errText = await res.text();
-      lastError = new Error(`Gemini API (${model}) error (${res.status}): ${errText.slice(0, 280)}`);
-      // Retry next fallback model on 404/429/503
-      if ([404, 429, 500, 503].includes(res.status)) {
-        console.warn(`[gemini] ${lastError.message} — trying fallback model`);
+      if (!res.ok) {
+        const errText = await res.text();
+        lastError = new Error(`Gemini API (${model}) error (${res.status}): ${errText.slice(0, 280)}`);
+        if ([400, 404, 429, 500, 503].includes(res.status)) {
+          console.warn(`[gemini] ${lastError.message} — trying next available model`);
+          continue;
+        }
+        throw lastError;
+      }
+
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) {
+        lastError = new Error(`Gemini API (${model}) returned empty content`);
         continue;
       }
-      throw lastError;
+      console.log(`[gemini] Generated successfully using model: ${model}`);
+      return parseJsonResponse(text);
     }
+    return { __failed: true, error: lastError };
+  };
 
-    const data = await res.json();
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!text) {
-      lastError = new Error(`Gemini API (${model}) returned empty content`);
-      continue;
-    }
-    return parseJsonResponse(text);
+  const firstAttempt = await tryModels(preferredModels);
+  if (!firstAttempt?.__failed) return firstAttempt;
+
+  // Dynamic model discovery fallback so future Gemini model deprecations never break automation
+  console.warn("[gemini] Preferred models unavailable; discovering active Gemini models from API...");
+  const discovered = (await discoverAvailableGeminiModels(apiKey)).filter(
+    (m) => !preferredModels.includes(m)
+  );
+  if (discovered.length > 0) {
+    const secondAttempt = await tryModels(discovered.slice(0, 5));
+    if (!secondAttempt?.__failed) return secondAttempt;
+    throw secondAttempt.error || firstAttempt.error;
   }
-  throw lastError || new Error("All Gemini models failed");
+
+  throw firstAttempt.error || new Error("All Gemini models failed");
 }
 
 async function callOpenAI(prompt) {
@@ -303,6 +359,7 @@ export async function generateArticleFromResearch({
   batchDateLA,
   featured = false,
   editorialPriority = 80,
+  revisionFeedback = [],
 }) {
   const internalLinks = selectInternalLinks(category, existingArticles);
   const hasApiKey = Boolean(
@@ -318,6 +375,7 @@ export async function generateArticleFromResearch({
       category,
       dossier,
       internalLinks,
+      revisionFeedback,
     });
     generated = await invokeConfiguredLLM(prompt);
     factCheckIssues = await runAiFactCheckPass(generated, dossier);
