@@ -1,0 +1,29 @@
+{
+  "runId": "2026-12-23-production-1798057202955",
+  "batchDateLA": "2026-12-23",
+  "dayOfWeekLA": "Wednesday",
+  "startedAt": "2026-12-23T20:20:02.525Z",
+  "completedAt": "2026-12-23T20:20:56.473Z",
+  "mode": "production",
+  "status": "completed",
+  "targetCount": 1,
+  "publishedCount": 1,
+  "heldForReviewCount": 0,
+  "failedCount": 0,
+  "articles": [
+    {
+      "slug": "turning-65-and-enrolling-in-medicare-initial-enrollment-rules-deadlines-and",
+      "title": "Turning 65 and Enrolling in Medicare: Initial Enrollment Rules, Deadlines, and Penalty Prevention",
+      "category": "medicare",
+      "status": "published",
+      "qualityScore": 98,
+      "wordCount": 2954,
+      "url": "https://ultraproone.com/blog/turning-65-and-enrolling-in-medicare-initial-enrollment-rules-deadlines-and"
+    }
+  ],
+  "sitemapUpdated": true,
+  "publishedUrls": [
+    "https://ultraproone.com/blog/turning-65-and-enrolling-in-medicare-initial-enrollment-rules-deadlines-and"
+  ],
+  "notes": []
+}

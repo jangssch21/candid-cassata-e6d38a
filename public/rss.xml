@@ -6,7 +6,14 @@
     <atom:link href="https://ultraproone.com/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Fact-checked health insurance guides covering Medicare, Covered California, ACA Marketplace plans, deductibles, claims, and small business benefits.</description>
     <language>en-us</language>
-    <lastBuildDate>Wed, 23 Dec 2026 01:17:24 GMT</lastBuildDate>
-
+    <lastBuildDate>Wed, 23 Dec 2026 20:20:56 GMT</lastBuildDate>
+    <item>
+      <title>Turning 65 and Enrolling in Medicare: Initial Enrollment Rules, Deadlines, and Penalty Prevention</title>
+      <link>https://ultraproone.com/blog/turning-65-and-enrolling-in-medicare-initial-enrollment-rules-deadlines-and</link>
+      <guid isPermaLink="true">https://ultraproone.com/blog/turning-65-and-enrolling-in-medicare-initial-enrollment-rules-deadlines-and</guid>
+      <pubDate>Wed, 23 Dec 2026 20:20:56 GMT</pubDate>
+      <category>Medicare</category>
+      <description>Learn turning 65 Medicare enrollment rules, the 7-month Initial Enrollment Period window, avoiding Part B penalties, and employer coverage rules for 2026.</description>
+    </item>
   </channel>
 </rss>
