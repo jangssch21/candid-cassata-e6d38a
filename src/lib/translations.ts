@@ -152,7 +152,7 @@ export const TRANSLATIONS = {
     navHome: "홈",
     navConsulting: "보험 상담",
     navWhyUs: "왜 울트라 프로 원인가",
-    navBlog: "보험 가이드",
+    navBlog: "블로그",
     navFaqs: "자주 묻는 질문",
     navContact: "문의하기",
     btnConsulting: "무료 맞춤 상담 예약",

@@ -10,10 +10,10 @@ import QuoteWizard from "@/components/home/QuoteWizard";
 import FaqSection from "@/components/home/FaqSection";
 import CtaBanner from "@/components/home/CtaBanner";
 import ConsultationModal from "@/components/shared/ConsultationModal";
-import { Language } from "@/lib/translations";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function HomePage() {
-  const [lang, setLang] = useState<Language>("en");
+  const { lang, setLang } = useLanguage();
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedService, setSelectedService] = useState<string>("Medicare");
 

@@ -104,6 +104,12 @@ async function runTests() {
     assert.ok(art.sources.length >= 3, "At least 3 authoritative sources required");
     assert.ok(art.internalLinks.length >= 2, "At least 2 internal links required");
     assert.ok(art.faqs.length >= 4, "At least 4 FAQs required");
+    assert.ok(art.translations?.ko?.title, "Korean translation title must be generated");
+    assert.strictEqual(
+      art.translations.ko.sections.length,
+      art.sections.length,
+      "Korean translation must preserve all sections"
+    );
     const imgPath = path.join(PATHS.publicDir, art.featuredImage.url.replace(/^\//, ""));
     assert.ok(fs.existsSync(imgPath), `Featured image must exist at ${imgPath}`);
   }

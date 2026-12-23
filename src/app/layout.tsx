@@ -3,6 +3,7 @@ import "./globals.css";
 import { AGENCY_CONFIG } from "@/lib/data";
 import { getSiteUrl } from "@/lib/blog/categories";
 import AnalyticsScripts from "@/components/shared/AnalyticsScripts";
+import { LanguageProvider } from "@/context/LanguageContext";
 
 const siteUrl = getSiteUrl();
 
@@ -71,7 +72,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen flex flex-col font-sans antialiased text-slate-800 bg-white">
         <AnalyticsScripts />
-        {children}
+        <LanguageProvider>{children}</LanguageProvider>
       </body>
     </html>
   );

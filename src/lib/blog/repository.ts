@@ -66,6 +66,13 @@ export function toArticleSummary(article: BlogArticle): BlogArticleSummary {
     featuredImage: article.featuredImage,
     qualityScore: article.qualityAudit?.totalScore ?? 0,
     requiresHumanReview: article.qualityAudit?.requiresHumanReview ?? false,
+    ko: article.translations?.ko
+      ? {
+          title: article.translations.ko.title,
+          excerpt: article.translations.ko.excerpt,
+          tags: article.translations.ko.tags,
+        }
+      : undefined,
   };
 }
 

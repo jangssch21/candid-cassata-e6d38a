@@ -5,6 +5,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import ConsultationModal from "@/components/shared/ConsultationModal";
 import { Language } from "@/lib/translations";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface BlogPageShellProps {
   children: (props: {
@@ -18,7 +19,7 @@ export default function BlogPageShell({
   children,
   defaultService = "General Insurance Question",
 }: BlogPageShellProps) {
-  const [lang, setLang] = useState<Language>("en");
+  const { lang, setLang } = useLanguage();
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedService, setSelectedService] = useState<string>(defaultService);
 

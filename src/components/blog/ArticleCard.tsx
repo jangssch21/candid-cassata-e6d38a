@@ -2,15 +2,21 @@ import React from "react";
 import Link from "next/link";
 import { Calendar, Clock, ArrowRight, ShieldCheck, Sparkles } from "lucide-react";
 import { BlogArticleSummary } from "@/lib/blog/types";
+import { Language } from "@/lib/translations";
+import {
+  BLOG_UI_TRANSLATIONS,
+  getLocalizedCategoryName,
+} from "@/lib/blog/translations";
 
 interface ArticleCardProps {
   article: BlogArticleSummary;
   featured?: boolean;
+  lang?: Language;
 }
 
-export function formatPublishDate(isoDate: string): string {
+export function formatPublishDate(isoDate: string, lang: Language = "en"): string {
   try {
-    return new Date(isoDate).toLocaleDateString("en-US", {
+    return new Date(isoDate).toLocaleDateString(lang === "ko" ? "ko-KR" : "en-US", {
       year: "numeric",
       month: "long",
       day: "numeric",
@@ -21,7 +27,19 @@ export function formatPublishDate(isoDate: string): string {
   }
 }
 
-export default function ArticleCard({ article, featured = false }: ArticleCardProps) {
+export default function ArticleCard({
+  article,
+  featured = false,
+  lang = "en",
+}: ArticleCardProps) {
+  const ui = BLOG_UI_TRANSLATIONS[lang];
+  const localizedCategoryName = getLocalizedCategoryName(
+    article.category,
+    article.categoryName,
+    lang
+  );
+  const displayTitle = lang === "ko" && article.ko?.title ? article.ko.title : article.title;
+  const displayExcerpt = lang === "ko" && article.ko?.excerpt ? article.ko.excerpt : article.excerpt;
   return (
     <article
       className={`group bg-white rounded-2xl border border-slate-200/80 shadow-soft hover:shadow-card transition-all duration-200 overflow-hidden flex flex-col ${
@@ -44,12 +62,12 @@ export default function ArticleCard({ article, featured = false }: ArticleCardPr
         />
         <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
           <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-brand-navy/90 backdrop-blur-sm text-white text-xs font-semibold shadow-sm">
-            {article.categoryName}
+            {localizedCategoryName}
           </span>
           {article.status === "staging" && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500 text-slate-950 text-xs font-bold shadow-sm">
               <Sparkles className="w-3 h-3" />
-              Staging Preview
+              {ui.stagingBadge}
             </span>
           )}
         </div>
@@ -59,19 +77,21 @@ export default function ArticleCard({ article, featured = false }: ArticleCardPr
         <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 mb-3">
           <span className="inline-flex items-center gap-1">
             <Calendar className="w-3.5 h-3.5 text-brand-teal" />
-            <time dateTime={article.publishedAt}>{formatPublishDate(article.publishedAt)}</time>
+            <time dateTime={article.publishedAt}>
+              {formatPublishDate(article.publishedAt, lang)}
+            </time>
           </span>
           <span>•</span>
           <span className="inline-flex items-center gap-1">
             <Clock className="w-3.5 h-3.5 text-brand-teal" />
-            {article.readingTimeMinutes} min read
+            {article.readingTimeMinutes} {ui.minRead}
           </span>
           {article.qualityScore >= 90 && (
             <>
               <span>•</span>
               <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                Fact-Checked
+                {ui.factChecked}
               </span>
             </>
           )}
@@ -82,22 +102,22 @@ export default function ArticleCard({ article, featured = false }: ArticleCardPr
             featured ? "text-2xl sm:text-3xl mb-3" : "text-lg sm:text-xl mb-2.5"
           }`}
         >
-          <Link href={`/blog/${article.slug}`}>{article.title}</Link>
+          <Link href={`/blog/${article.slug}`}>{displayTitle}</Link>
         </h3>
 
         <p className="text-slate-600 text-sm leading-relaxed mb-5 line-clamp-3 flex-grow">
-          {article.excerpt}
+          {displayExcerpt}
         </p>
 
         <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
           <div className="text-xs text-slate-500 truncate">
-            By <span className="font-semibold text-slate-700">{article.authorName}</span>
+            {ui.byPrefix} <span className="font-semibold text-slate-700">{article.authorName}</span>
           </div>
           <Link
             href={`/blog/${article.slug}`}
             className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-teal hover:text-brand-teal-700 shrink-0"
           >
-            Read Guide
+            {ui.readGuide}
             <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </div>

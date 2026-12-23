@@ -34,6 +34,9 @@ export const MIN_QUALITY_SCORE = 90;
 export const MANDATORY_DISCLAIMER =
   "This article is for general informational and educational purposes only. Insurance coverage, eligibility, benefits, and costs vary by plan, location, and individual circumstances. Consult official plan documents or a qualified insurance professional for guidance about your situation.";
 
+export const MANDATORY_DISCLAIMER_KO =
+  "본 글은 일반적인 정보 제공 및 교육 목적으로 작성되었습니다. 건강보험 보장 내용, 가입 자격, 혜택 및 비용은 플랜, 거주 지역 및 개인 상황에 따라 달라질 수 있습니다. 구체적인 사항은 공식 플랜 문서 또는 공인 보험 전문가와 상담하시기 바랍니다.";
+
 export const DEFAULT_AUTHOR = {
   name: "Ultra Pro One Editorial Research Team",
   role: "Health Insurance Research & Compliance Desk (CA License CDI #6020496)",

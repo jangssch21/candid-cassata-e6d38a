@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import { Shield, Phone, Mail, MapPin, CheckCircle, ExternalLink } from "lucide-react";
@@ -7,8 +9,13 @@ import {
   COVERED_CA_DISCLAIMER,
   SERVICES,
 } from "@/lib/data";
+import { useLanguage } from "@/context/LanguageContext";
+import { TRANSLATIONS } from "@/lib/translations";
 
 export default function Footer() {
+  const { lang } = useLanguage();
+  const t = TRANSLATIONS[lang];
+  const isKo = lang === "ko";
   return (
     <footer className="bg-brand-navy-950 text-slate-300 border-t border-slate-800">
       {/* Upper Footer: Agency Information & Links */}
@@ -26,7 +33,7 @@ export default function Footer() {
               </div>
             </div>
             <p className="text-slate-400 text-sm leading-relaxed max-w-md">
-              A certified, independent California health insurance agency dedicated to helping seniors, individuals, families, and California employers find optimal health coverage with $0 advisory fees.
+              {t.footerDesc}
             </p>
 
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs font-semibold text-emerald-400">
@@ -82,32 +89,32 @@ export default function Footer() {
           {/* Column 4: Quick Navigation & Resources */}
           <div>
             <h4 className="text-sm font-bold uppercase tracking-wider text-white mb-4">
-              Client Resources
+              {isKo ? "고객 리소스" : "Client Resources"}
             </h4>
             <ul className="space-y-2.5 text-sm">
               <li>
                 <Link href="/blog" className="hover:text-brand-teal-400 transition-colors">
-                  Medical Insurance Blog
+                  {isKo ? "건강보험 블로그" : "Medical Insurance Blog"}
                 </Link>
               </li>
               <li>
                 <Link href="/#why-us" className="hover:text-brand-teal-400 transition-colors">
-                  Why Choose Independent
+                  {isKo ? "독립 브로커의 장점" : "Why Choose Independent"}
                 </Link>
               </li>
               <li>
                 <Link href="/#quote-wizard" className="hover:text-brand-teal-400 transition-colors">
-                  Free Quote Calculator
+                  {isKo ? "무료 견적 계산기" : "Free Quote Calculator"}
                 </Link>
               </li>
               <li>
                 <Link href="/contact" className="hover:text-brand-teal-400 transition-colors">
-                  Contact & Office Info
+                  {isKo ? "문의 및 오피스 안내" : "Contact & Office Info"}
                 </Link>
               </li>
               <li>
                 <Link href="/#faqs" className="hover:text-brand-teal-400 transition-colors">
-                  Frequently Asked Questions
+                  {isKo ? "자주 묻는 질문" : "Frequently Asked Questions"}
                 </Link>
               </li>
               <li>
@@ -136,14 +143,14 @@ export default function Footer() {
           {/* Column 5: Direct Contact */}
           <div>
             <h4 className="text-sm font-bold uppercase tracking-wider text-white mb-4">
-              Direct Contact
+              {t.footerDirectContact}
             </h4>
             <ul className="space-y-3 text-sm">
               <li className="flex items-start gap-2.5">
                 <Phone className="w-4 h-4 text-brand-teal-400 mt-1 shrink-0" />
                 <div>
                   <div className="font-semibold text-white">{AGENCY_CONFIG.phone}</div>
-                  <div className="text-xs text-slate-400">Toll-Free Client Line</div>
+                  <div className="text-xs text-slate-400">{t.footerTollFree}</div>
                 </div>
               </li>
               <li className="flex items-start gap-2.5">
@@ -155,14 +162,14 @@ export default function Footer() {
                   >
                     {AGENCY_CONFIG.email}
                   </a>
-                  <div className="text-xs text-slate-400">Response within 24 hours</div>
+                  <div className="text-xs text-slate-400">{t.footerRespTime}</div>
                 </div>
               </li>
               <li className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-brand-teal-400 mt-1 shrink-0" />
                 <div>
                   <div className="text-slate-300">{AGENCY_CONFIG.serviceArea}</div>
-                  <div className="text-xs text-slate-400">State of California</div>
+                  <div className="text-xs text-slate-400">{t.footerCoverageArea}</div>
                 </div>
               </li>
             </ul>

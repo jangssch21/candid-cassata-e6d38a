@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Phone, Shield, Menu, X, Calendar, Globe2, Clock } from "lucide-react";
 import { AGENCY_CONFIG } from "@/lib/data";
 import { Language, TRANSLATIONS } from "@/lib/translations";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface NavbarProps {
   onOpenConsultation: (service?: string) => void;
@@ -14,9 +15,15 @@ interface NavbarProps {
 
 export default function Navbar({
   onOpenConsultation,
-  lang = "en",
+  lang: propLang,
   onLanguageChange,
 }: NavbarProps) {
+  const { lang: ctxLang, setLang: setCtxLang } = useLanguage();
+  const lang = propLang ?? ctxLang;
+  const handleLanguageChange = (nextLang: Language) => {
+    setCtxLang(nextLang);
+    onLanguageChange?.(nextLang);
+  };
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const t = TRANSLATIONS[lang];
 
@@ -42,7 +49,7 @@ export default function Navbar({
               <Globe2 className="w-3.5 h-3.5 text-brand-teal-400 shrink-0" />
               <button
                 type="button"
-                onClick={() => onLanguageChange?.("en")}
+                onClick={() => handleLanguageChange("en")}
                 className={`px-1.5 py-0.5 rounded text-xs transition cursor-pointer ${
                   lang === "en"
                     ? "font-bold text-white bg-brand-teal/40 border border-brand-teal/60"
@@ -55,7 +62,7 @@ export default function Navbar({
               <span className="text-slate-600">|</span>
               <button
                 type="button"
-                onClick={() => onLanguageChange?.("ko")}
+                onClick={() => handleLanguageChange("ko")}
                 className={`px-1.5 py-0.5 rounded text-xs transition cursor-pointer ${
                   lang === "ko"
                     ? "font-bold text-brand-teal-300 bg-brand-teal/40 border border-brand-teal/60"
@@ -97,41 +104,41 @@ export default function Navbar({
           </Link>
 
           {/* Right Group: Navigation Links & CTA Button together */}
-          <div className="hidden lg:flex items-center gap-4">
-            <nav className="flex items-center gap-1 text-sm font-semibold text-slate-700">
+          <div className="hidden lg:flex items-center gap-3">
+            <nav className="flex items-center gap-0.5 xl:gap-1 text-sm font-semibold text-slate-700">
               <Link
                 href="/"
-                className="px-3 py-2 rounded-lg hover:text-brand-teal hover:bg-slate-50 transition"
+                className="px-2.5 xl:px-3 py-2 rounded-lg hover:text-brand-teal hover:bg-slate-50 transition whitespace-nowrap"
               >
                 {t.navHome}
               </Link>
               <Link
                 href="/#services"
-                className="px-3 py-2 rounded-lg hover:text-brand-teal hover:bg-slate-50 transition"
+                className="px-2.5 xl:px-3 py-2 rounded-lg hover:text-brand-teal hover:bg-slate-50 transition whitespace-nowrap"
               >
                 {t.navConsulting}
               </Link>
               <Link
                 href="/#why-us"
-                className="px-3 py-2 rounded-lg hover:text-brand-teal hover:bg-slate-50 transition"
+                className="px-2.5 xl:px-3 py-2 rounded-lg hover:text-brand-teal hover:bg-slate-50 transition whitespace-nowrap"
               >
                 {t.navWhyUs}
               </Link>
               <Link
                 href="/blog"
-                className="px-3 py-2 rounded-lg hover:text-brand-teal hover:bg-slate-50 transition"
+                className="px-2.5 xl:px-3 py-2 rounded-lg hover:text-brand-teal hover:bg-slate-50 transition whitespace-nowrap"
               >
                 {t.navBlog}
               </Link>
               <Link
                 href="/#faqs"
-                className="px-3 py-2 rounded-lg hover:text-brand-teal hover:bg-slate-50 transition"
+                className="px-2.5 xl:px-3 py-2 rounded-lg hover:text-brand-teal hover:bg-slate-50 transition whitespace-nowrap"
               >
                 {t.navFaqs}
               </Link>
               <Link
                 href="/contact"
-                className="px-3 py-2 rounded-lg hover:text-brand-teal hover:bg-slate-50 transition"
+                className="px-2.5 xl:px-3 py-2 rounded-lg hover:text-brand-teal hover:bg-slate-50 transition whitespace-nowrap"
               >
                 {t.navContact}
               </Link>
@@ -139,9 +146,9 @@ export default function Navbar({
 
             <button
               onClick={() => onOpenConsultation()}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-teal hover:bg-brand-teal-700 text-white font-semibold text-sm shadow-sm transition hover:shadow-md cursor-pointer ml-2"
+              className="inline-flex items-center gap-2 px-4 xl:px-5 py-2.5 rounded-xl bg-brand-teal hover:bg-brand-teal-700 text-white font-semibold text-sm shadow-sm transition hover:shadow-md cursor-pointer ml-1 whitespace-nowrap shrink-0"
             >
-              <Calendar className="w-4 h-4" />
+              <Calendar className="w-4 h-4 shrink-0" />
               {t.btnConsulting}
             </button>
           </div>
@@ -176,7 +183,7 @@ export default function Navbar({
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => {
-                    onLanguageChange?.("en");
+                    handleLanguageChange("en");
                     setMobileMenuOpen(false);
                   }}
                   className={`px-2.5 py-1 rounded text-xs font-semibold ${
@@ -187,7 +194,7 @@ export default function Navbar({
                 </button>
                 <button
                   onClick={() => {
-                    onLanguageChange?.("ko");
+                    handleLanguageChange("ko");
                     setMobileMenuOpen(false);
                   }}
                   className={`px-2.5 py-1 rounded text-xs font-semibold ${

@@ -3,14 +3,23 @@
 import React, { useState } from "react";
 import { Share2, Check, Mail, Link2 } from "lucide-react";
 import { trackBlogEvent } from "@/components/shared/AnalyticsScripts";
+import { Language } from "@/lib/translations";
+import { BLOG_UI_TRANSLATIONS } from "@/lib/blog/translations";
 
 interface SocialShareBarProps {
   title: string;
   url: string;
   slug: string;
+  lang?: Language;
 }
 
-export default function SocialShareBar({ title, url, slug }: SocialShareBarProps) {
+export default function SocialShareBar({
+  title,
+  url,
+  slug,
+  lang = "en",
+}: SocialShareBarProps) {
+  const ui = BLOG_UI_TRANSLATIONS[lang];
   const [copied, setCopied] = useState(false);
 
   const encodedUrl = encodeURIComponent(url);
@@ -31,7 +40,7 @@ export default function SocialShareBar({ title, url, slug }: SocialShareBarProps
     <div className="flex flex-wrap items-center gap-2">
       <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500 mr-1">
         <Share2 className="w-3.5 h-3.5 text-brand-teal" />
-        Share:
+        {ui.shareLabel}
       </span>
       <a
         href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`}
@@ -66,7 +75,7 @@ export default function SocialShareBar({ title, url, slug }: SocialShareBarProps
         className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-brand-navy hover:text-white text-slate-700 text-xs font-semibold transition"
       >
         <Mail className="w-3.5 h-3.5" />
-        Email
+        {ui.shareEmail}
       </a>
       <button
         type="button"
@@ -76,12 +85,12 @@ export default function SocialShareBar({ title, url, slug }: SocialShareBarProps
         {copied ? (
           <>
             <Check className="w-3.5 h-3.5" />
-            Copied
+            {ui.shareCopied}
           </>
         ) : (
           <>
             <Link2 className="w-3.5 h-3.5" />
-            Copy Link
+            {ui.shareCopy}
           </>
         )}
       </button>

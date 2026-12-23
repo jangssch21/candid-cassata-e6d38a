@@ -13,7 +13,7 @@
   - `content/blog/registry.json` — Topic rotation & duplicate prevention ledger
 - **Single Weekday Automation**: `.github/workflows/daily-blog-publish.yml`
   - Runs **Monday through Friday at 6:00 AM `America/Los_Angeles`** (DST-aware across PST/PDT)
-  - Publishes **5 unique, fact-checked articles together in ONE daily batch** (25 articles/week)
+  - Publishes **1 unique, fact-checked article every weekday** (5 articles/week)
   - **Saturday and Sunday are strictly excluded** at both the cron schedule (`1-5`) and runtime guard levels
   - Verifies `npm run build` before committing; commits atomically so Netlify runs **one** clean deploy per weekday
 
@@ -52,10 +52,11 @@ In GitHub → **Repository Settings → Secrets and variables → Actions → Ne
 
 ## 3. Useful Commands
 
-- `npm run blog:test` — Run all 8 automated pipeline tests (weekend exclusion, 5-article staging batch, QA gate, idempotency, sitemap isolation, refresh audit, analytics honesty)
-- `npm run blog:staging` — Generate 5 articles into staging (`content/blog/staging/`) without publishing publicly
+- `npm run blog:test` — Run all 8 automated pipeline tests (weekend exclusion, 1-article weekday staging run, QA gate, idempotency, sitemap isolation, refresh audit, analytics honesty)
+- `npm run blog:staging` — Generate 1 article into staging (`content/blog/staging/`) without publishing publicly
 - `BLOG_INCLUDE_STAGING=true npm run dev` — Preview staged articles locally at `http://localhost:3000/blog`
 - `npm run blog:promote-staging` — Promote approved staging articles to live (`content/blog/articles/`) and update `public/sitemap.xml`
-- `npm run blog:publish` — Run a live 5-article weekday batch (blocked automatically on Saturday & Sunday)
+- `npm run blog:publish` — Run a live 1-article weekday publish (blocked automatically on Saturday & Sunday)
 - `npm run blog:refresh-audit` — Audit older articles for outdated plan years, regulatory staleness, and broken external links
 - `npm run blog:analytics-sync` — Sync real GA4 & Google Search Console metrics (when configured)
+- `npm run blog:translate` — Translate any existing articles missing Korean (`translations.ko`); pass `--include-staging` to include staging articles

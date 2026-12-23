@@ -5,6 +5,8 @@ import Link from "next/link";
 import { Calendar, Phone, ShieldCheck, ArrowRight, Lock } from "lucide-react";
 import { AGENCY_CONFIG } from "@/lib/data";
 import { trackBlogEvent } from "@/components/shared/AnalyticsScripts";
+import { Language } from "@/lib/translations";
+import { BLOG_UI_TRANSLATIONS } from "@/lib/blog/translations";
 
 interface BlogLeadCtaProps {
   heading?: string;
@@ -14,6 +16,7 @@ interface BlogLeadCtaProps {
   onOpenConsultation: (service?: string) => void;
   variant?: "inline" | "banner" | "sidebar";
   articleSlug?: string;
+  lang?: Language;
 }
 
 export default function BlogLeadCta({
@@ -24,7 +27,9 @@ export default function BlogLeadCta({
   onOpenConsultation,
   variant = "inline",
   articleSlug,
+  lang = "en",
 }: BlogLeadCtaProps) {
+  const ui = BLOG_UI_TRANSLATIONS[lang];
   const handleCtaClick = () => {
     trackBlogEvent("blog_lead_cta_click", {
       variant,
@@ -39,7 +44,7 @@ export default function BlogLeadCta({
       <div className="rounded-2xl bg-gradient-to-br from-brand-navy via-brand-navy-800 to-slate-900 text-white p-6 shadow-card border border-brand-navy-700">
         <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-teal/20 text-brand-teal-300 border border-brand-teal/30 text-[11px] font-bold uppercase tracking-wider mb-3">
           <ShieldCheck className="w-3.5 h-3.5" />
-          $0 Cost Licensed Guidance
+          {ui.ctaZeroCostBadge}
         </div>
         <h3 className="text-lg font-extrabold leading-snug mb-2">{heading}</h3>
         <p className="text-xs text-slate-300 leading-relaxed mb-5">{description}</p>
@@ -57,14 +62,12 @@ export default function BlogLeadCta({
             className="w-full py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-xs border border-white/15 transition flex items-center justify-center gap-2"
           >
             <Phone className="w-3.5 h-3.5 text-brand-teal-300" />
-            Call {AGENCY_CONFIG.phone}
+            {ui.ctaCallPrefix} {AGENCY_CONFIG.phone}
           </a>
         </div>
         <p className="mt-4 pt-3 border-t border-white/10 text-[11px] text-slate-400 flex items-start gap-1.5 leading-relaxed">
           <Lock className="w-3.5 h-3.5 shrink-0 mt-0.5 text-brand-teal-400" />
-          <span>
-            Inquiries are routed directly to licensed California insurance brokers ({AGENCY_CONFIG.licenseNumber}). Your contact information is kept confidential and never sold.
-          </span>
+          <span>{ui.ctaConfidentialNote}</span>
         </p>
       </div>
     );
@@ -86,7 +89,7 @@ export default function BlogLeadCta({
             }`}
           >
             <ShieldCheck className="w-4 h-4" />
-            Licensed Independent Guidance • {AGENCY_CONFIG.licenseNumber}
+            {ui.ctaLicensedBadge}
           </div>
           <h3
             className={`text-xl sm:text-2xl font-extrabold tracking-tight ${
@@ -108,7 +111,7 @@ export default function BlogLeadCta({
             }`}
           >
             <Lock className="w-3.5 h-3.5 shrink-0" />
-            Private, obligation-free consultation routed to authorized licensed professionals.
+            {ui.ctaPrivateNote}
           </p>
         </div>
 
@@ -129,7 +132,7 @@ export default function BlogLeadCta({
                 : "bg-white hover:bg-slate-50 text-brand-navy border border-slate-300"
             }`}
           >
-            Request a Health Insurance Quote
+            {ui.ctaQuoteLink}
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>

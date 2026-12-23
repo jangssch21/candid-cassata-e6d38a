@@ -110,6 +110,23 @@ export interface ArticleRevision {
   verifiedBy: string;
 }
 
+export interface ArticleTranslation {
+  title: string;
+  excerpt: string;
+  tags?: string[];
+  introduction: string;
+  sections: ArticleSection[];
+  faqs: ArticleFaq[];
+  conclusion: string;
+  cta?: {
+    heading: string;
+    description: string;
+    primaryLabel: string;
+  };
+  disclaimer?: string;
+  translatedAt?: string;
+}
+
 export interface BlogArticle {
   id: string;
   slug: string;
@@ -162,6 +179,9 @@ export interface BlogArticle {
   sources: ArticleSource[];
   qualityAudit: ArticleQualityAudit;
   revisionHistory: ArticleRevision[];
+  translations?: {
+    ko?: ArticleTranslation;
+  };
 }
 
 export interface BlogArticleSummary {
@@ -192,6 +212,11 @@ export interface BlogArticleSummary {
   featuredImage: BlogArticle["featuredImage"];
   qualityScore: number;
   requiresHumanReview: boolean;
+  ko?: {
+    title: string;
+    excerpt: string;
+    tags?: string[];
+  };
 }
 
 export interface BatchArticleOutcome {
@@ -221,6 +246,13 @@ export interface BatchRunReport {
   sitemapUpdated: boolean;
   publishedUrls: string[];
   notes: string[];
+  tokenUsage?: {
+    calls: number;
+    promptTokens: number;
+    outputTokens: number;
+    thoughtTokens: number;
+    totalTokens: number;
+  };
 }
 
 export interface RefreshAuditItem {

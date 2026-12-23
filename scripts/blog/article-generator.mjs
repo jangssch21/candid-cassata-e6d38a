@@ -1,18 +1,91 @@
 import {
   DEFAULT_AUTHOR,
   MANDATORY_DISCLAIMER,
+  MANDATORY_DISCLAIMER_KO,
   slugify,
 } from "./config.mjs";
-import { getVerifiedStagingArticle } from "./verified-staging-library.mjs";
+import {
+  getVerifiedStagingArticle,
+  getVerifiedStagingKoreanTranslation,
+} from "./verified-staging-library.mjs";
+
+// Process-level cache so we never waste API calls re-probing unavailable models
+let cachedWorkingGeminiModel = null;
+const modelsWithoutThinkingBudget = new Set();
+
+const tokenUsage = {
+  calls: 0,
+  promptTokens: 0,
+  outputTokens: 0,
+  thoughtTokens: 0,
+  totalTokens: 0,
+  byStage: {},
+};
+
+export function resetTokenUsage() {
+  tokenUsage.calls = 0;
+  tokenUsage.promptTokens = 0;
+  tokenUsage.outputTokens = 0;
+  tokenUsage.thoughtTokens = 0;
+  tokenUsage.totalTokens = 0;
+  tokenUsage.byStage = {};
+}
+
+export function getTokenUsageSummary() {
+  return {
+    calls: tokenUsage.calls,
+    promptTokens: tokenUsage.promptTokens,
+    outputTokens: tokenUsage.outputTokens,
+    thoughtTokens: tokenUsage.thoughtTokens,
+    totalTokens: tokenUsage.totalTokens,
+    byStage: { ...tokenUsage.byStage },
+  };
+}
+
+function recordTokenUsage(stage, usage) {
+  if (!usage) return;
+  const prompt = Number(usage.promptTokenCount ?? usage.prompt_tokens ?? usage.input_tokens ?? 0);
+  const output = Number(
+    usage.candidatesTokenCount ?? usage.completion_tokens ?? usage.output_tokens ?? 0
+  );
+  const thoughts = Number(usage.thoughtsTokenCount ?? 0);
+  const total = Number(usage.totalTokenCount ?? usage.total_tokens ?? prompt + output + thoughts);
+
+  tokenUsage.calls += 1;
+  tokenUsage.promptTokens += prompt;
+  tokenUsage.outputTokens += output;
+  tokenUsage.thoughtTokens += thoughts;
+  tokenUsage.totalTokens += total;
+
+  const prev = tokenUsage.byStage[stage] || {
+    calls: 0,
+    promptTokens: 0,
+    outputTokens: 0,
+    thoughtTokens: 0,
+    totalTokens: 0,
+  };
+  tokenUsage.byStage[stage] = {
+    calls: prev.calls + 1,
+    promptTokens: prev.promptTokens + prompt,
+    outputTokens: prev.outputTokens + output,
+    thoughtTokens: prev.thoughtTokens + thoughts,
+    totalTokens: prev.totalTokens + total,
+  };
+
+  console.log(
+    `[tokens:${stage}] in=${prompt} out=${output}${thoughts ? ` thoughts=${thoughts}` : ""} total=${total}`
+  );
+}
 
 function selectInternalLinks(category, existingArticles = []) {
   const links = [
     {
-      title: category.serviceHref === "/medicare"
-        ? "Medicare Solutions in California"
-        : category.serviceHref === "/group-health"
-        ? "California Small Business Group Health Plans"
-        : "Covered California & ACA Health Plans",
+      title:
+        category.serviceHref === "/medicare"
+          ? "Medicare Solutions in California"
+          : category.serviceHref === "/group-health"
+          ? "California Small Business Group Health Plans"
+          : "Covered California & ACA Health Plans",
       href: category.serviceHref || "/covered-california",
       anchorText:
         category.serviceHref === "/medicare"
@@ -26,7 +99,8 @@ function selectInternalLinks(category, existingArticles = []) {
       title: "Schedule a Free Licensed Consultation",
       href: "/contact",
       anchorText: "contact a licensed California health insurance broker",
-      context: "Get one-on-one help checking provider networks, prescriptions, and enrollment deadlines.",
+      context:
+        "Get one-on-one help checking provider networks, prescriptions, and enrollment deadlines.",
     },
   ];
 
@@ -47,94 +121,89 @@ function selectInternalLinks(category, existingArticles = []) {
   return links;
 }
 
-function buildGenerationPrompt({ topicPlan, category, dossier, internalLinks, revisionFeedback = [] }) {
+function trimOnWordBoundary(text, maxLen) {
+  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  if (clean.length <= maxLen) return clean;
+  const sliced = clean.slice(0, maxLen - 1);
+  const lastSpace = sliced.lastIndexOf(" ");
+  return (lastSpace > maxLen * 0.6 ? sliced.slice(0, lastSpace) : sliced).replace(/[,:;–—-]+$/, "").trim();
+}
+
+function normalizeSeoTitle(seoTitle, fallbackTitle, year) {
+  let candidate = String(seoTitle || fallbackTitle || "").replace(/\s+/g, " ").trim();
+  if (candidate.length > 64) {
+    candidate = trimOnWordBoundary(candidate, 60);
+  }
+  if (candidate.length < 36 && year && !candidate.includes(String(year))) {
+    candidate = `${candidate} (${year} Guide)`;
+  }
+  if (candidate.length > 64) {
+    candidate = trimOnWordBoundary(candidate, 60);
+  }
+  return candidate;
+}
+
+function normalizeMetaDescription(metaDescription, excerpt, year) {
+  let candidate = String(metaDescription || excerpt || "").replace(/\s+/g, " ").trim();
+  if (candidate.length > 160) {
+    candidate = trimOnWordBoundary(candidate, 155);
+    if (!/[.!?]$/.test(candidate)) candidate += ".";
+  }
+  if (candidate.length < 122 && excerpt && candidate !== excerpt) {
+    const combined = `${candidate} ${excerpt}`.replace(/\s+/g, " ").trim();
+    candidate = trimOnWordBoundary(combined, 155);
+    if (!/[.!?]$/.test(candidate)) candidate += ".";
+  }
+  if (candidate.length < 122) {
+    const suffix = ` Verified ${year} federal and California health insurance guide.`;
+    candidate = trimOnWordBoundary(`${candidate}${suffix}`, 158);
+  }
+  return candidate;
+}
+
+function buildCompactSourcesBlock(dossier) {
+  const lines = (dossier.sources || []).map(
+    (s) => `- ${s.publisher}: ${s.title}${s.note ? ` (${s.note})` : ""}`
+  );
+  if (dossier.liveSnippets?.length) {
+    for (const snip of dossier.liveSnippets.slice(0, 3)) {
+      lines.push(`- Snippet: ${String(snip).slice(0, 180)}`);
+    }
+  }
+  return lines.join("\n");
+}
+
+function buildGenerationPrompt({ topicPlan, category, dossier, revisionFeedback = [] }) {
   const revisionBlock =
     revisionFeedback.length > 0
-      ? `\nIMPORTANT — REVISION FIXES REQUIRED (previous draft scored below 90/100; fix EVERY issue below):\n${revisionFeedback
+      ? `\nFIX ALL ISSUES FROM PRIOR DRAFT:\n${revisionFeedback
           .map((r, i) => `${i + 1}. ${r}`)
           .join("\n")}\n`
       : "";
 
-  return `You are a senior medical insurance research analyst, technical SEO strategist, and plain-English consumer educator writing for Ultra Pro One Insurance Solutions (California Licensed Insurance Brokerage, CDI #6020496).
-
-Write ONE comprehensive, accurate, people-first medical insurance article as a single valid JSON object.
+  return `Role: Senior US/California health insurance analyst & SEO editor for Ultra Pro One Insurance Solutions (CA License CDI #6020496).
+Task: Write ONE accurate, people-first consumer guide as strict minified JSON (no markdown fences).
 ${revisionBlock}
-TARGET SPECIFICATION:
-- Headline / Topic: ${topicPlan.title}
-- Category: ${category.name} (${category.slug})
-- Primary Keyword: ${topicPlan.primaryKeyword}
-- Secondary Keywords: ${topicPlan.secondaryKeywords.join(", ")}
-- Search Intent: ${topicPlan.searchIntent}
-- Jurisdiction Scope: ${topicPlan.jurisdiction}
-- Applicable Plan Year: ${topicPlan.applicableYear}
-- Editorial Angle: ${topicPlan.angle}
-- Target Length: 1,350 to 1,850 words of substantive, practical consumer education (ZERO filler or fluff).
+SPEC:
+Topic: ${topicPlan.title}
+Category: ${category.name}
+Primary KW: ${topicPlan.primaryKeyword}
+Secondary KWs: ${topicPlan.secondaryKeywords.join(", ")}
+Intent: ${topicPlan.searchIntent} | Scope: ${topicPlan.jurisdiction} | Plan Year: ${topicPlan.applicableYear}
+Angle: ${topicPlan.angle}
+Length: 1,250–1,550 words of substantive consumer education (zero fluff).
 
-AUTHORITATIVE RESEARCH DOSSIER (use these verified sources only; do NOT invent URLs):
-${JSON.stringify(dossier.sources, null, 2)}
-${dossier.liveSnippets?.length ? `\nLive Verified Page Snippets:\n${dossier.liveSnippets.join("\n")}` : ""}
+VERIFIED SOURCES (ground facts here; never invent URLs or numbers):
+${buildCompactSourcesBlock(dossier)}
 
-AVAILABLE INTERNAL LINKS (include at least 2 relevant links):
-${JSON.stringify(internalLinks, null, 2)}
+RULES:
+1. Never fabricate prices, dollar thresholds, percentages, statistics, benefits, credentials, or testimonials. For figures that change annually, explain the rule and direct readers to Medicare.gov, HealthCare.gov, CMS.gov, or IRS.gov for ${topicPlan.applicableYear} figures.
+2. Distinguish federal baseline rules from California-specific rules (Covered California, Medi-Cal, Cal-COBRA, CDI/DMHC) where relevant.
+3. Mention ${topicPlan.applicableYear} naturally in introduction & conclusion. No individualized medical/legal/insurance advice or guarantees.
+4. SEO & structure: seoTitle 45–60 chars, metaDescription 135–155 chars, natural primary KW usage (<2.5%), 5 H2 sections with >=2 H3 subsections total, >=2 practicalExample blocks, actionable bullets, 1–2 callouts, 5 concise FAQs.
 
-STRICT ACCURACY & COMPLIANCE RULES:
-1. NEVER fabricate prices, dollar thresholds, percentages, statistics, benefits, regulations, or coverage rules. Where figures change annually (e.g., Medicare Part B premiums/deductibles, ACA out-of-pocket caps, IRS HSA limits, federal poverty level tables), explain how the threshold works and direct readers to check the current ${topicPlan.applicableYear} figure on Medicare.gov, HealthCare.gov, CMS.gov, or IRS.gov rather than guessing an unverified number.
-2. Explicitly distinguish federal baseline rules from state-specific rules (including California specifics like Covered California, Medi-Cal, Cal-COBRA, CDI/DMHC when relevant).
-3. Reference the applicable plan year (${topicPlan.applicableYear}) naturally in the article.
-4. Do NOT provide individualized medical, legal, or insurance advice. Never promise guaranteed approval or guaranteed savings.
-5. Never fabricate author credentials, testimonials, personal experiences, or doctor endorsements.
-6. Include the EXACT verbatim disclaimer string in the "disclaimer" field:
-"${MANDATORY_DISCLAIMER}"
-7. Follow Google Search Essentials & people-first content guidelines: clean H2/H3 hierarchy, natural primary/secondary keyword usage (no keyword stuffing), unique seoTitle (45-60 chars), unique metaDescription (135-158 chars), 5 H2 sections with H3 subsections, at least 2 practical consumer examples, actionable checklists/bullets, and 5 clear consumer FAQs.
-
-REQUIRED JSON OUTPUT SCHEMA (return ONLY valid JSON, no markdown code fences):
-{
-  "title": "SEO-optimized H1 headline",
-  "seoTitle": "45-60 character unique SEO title",
-  "metaDescription": "135-158 character unique meta description",
-  "excerpt": "2-sentence reader-friendly summary",
-  "tags": ["tag1", "tag2", "tag3", "tag4", "tag5"],
-  "introduction": "2 substantial paragraphs (120-180 words) directly addressing reader search intent and mentioning ${topicPlan.applicableYear}",
-  "sections": [
-    {
-      "id": "kebab-case-section-id",
-      "heading": "Clear H2 heading",
-      "level": 2,
-      "body": ["Substantive paragraph 1", "Substantive paragraph 2"],
-      "bullets": ["Actionable point 1", "Actionable point 2", "Actionable point 3"],
-      "subsections": [
-        {
-          "id": "kebab-case-sub-id",
-          "heading": "Clear H3 heading",
-          "body": ["Detailed explanation paragraph"],
-          "bullets": ["Optional specific detail"]
-        }
-      ],
-      "practicalExample": {
-        "title": "Illustrative consumer scenario title",
-        "scenario": "Realistic, clearly illustrative consumer scenario (no fabricated personal testimonials)",
-        "takeaway": "Practical lesson for consumers"
-      },
-      "callout": {
-        "type": "federal | california | tip | important",
-        "title": "Callout title",
-        "text": "Concise verified rule or consumer tip"
-      }
-    }
-  ],
-  "faqs": [
-    { "question": "Common consumer question?", "answer": "Clear, accurate answer." }
-  ],
-  "conclusion": "2 paragraphs summarizing key next steps",
-  "cta": {
-    "heading": "Clear consumer CTA heading",
-    "description": "Helpful 1-2 sentence description",
-    "primaryLabel": "Action label (e.g. Speak With a Licensed Insurance Professional)",
-    "primaryAction": "consultation",
-    "serviceContext": "${category.serviceContext}"
-  },
-  "disclaimer": "${MANDATORY_DISCLAIMER}"
-}`;
+JSON SCHEMA:
+{"title":"H1","seoTitle":"45-60 chars","metaDescription":"135-155 chars","excerpt":"2 sentences","tags":["5 tags"],"introduction":"2 paragraphs (120-160 words, mention ${topicPlan.applicableYear})","sections":[{"id":"kebab-id","heading":"H2","level":2,"body":["p1","p2"],"bullets":["b1","b2","b3"],"subsections":[{"id":"kebab-sub","heading":"H3","body":["p1"],"bullets":["optional"]}],"practicalExample":{"title":"title","scenario":"illustrative scenario","takeaway":"lesson"},"callout":{"type":"federal|california|tip|important","title":"title","text":"concise rule"}}],"faqs":[{"question":"Q?","answer":"A."}],"conclusion":"2 paragraphs (90-130 words)","cta":{"heading":"CTA title","description":"1-2 sentences","primaryLabel":"Button label","primaryAction":"consultation","serviceContext":"${category.serviceContext}"}}`;
 }
 
 function parseJsonResponse(rawText) {
@@ -164,11 +233,12 @@ async function discoverAvailableGeminiModels(apiKey) {
       )
       .map((m) => m.name.replace(/^models\//, ""));
 
-    // Prefer flash / flash-lite models first (fast, high quota, great JSON adherence)
+    // Prefer flash-lite first, then flash, for lowest token cost & highest quota
     return models.sort((a, b) => {
-      const aFlash = /flash/i.test(a) ? 0 : 1;
-      const bFlash = /flash/i.test(b) ? 0 : 1;
-      if (aFlash !== bFlash) return aFlash - bFlash;
+      const rank = (name) =>
+        /flash-lite/i.test(name) ? 0 : /flash/i.test(name) ? 1 : 2;
+      const diff = rank(a) - rank(b);
+      if (diff !== 0) return diff;
       return b.localeCompare(a);
     });
   } catch {
@@ -176,40 +246,85 @@ async function discoverAvailableGeminiModels(apiKey) {
   }
 }
 
-async function callGemini(prompt) {
+async function callGemini(prompt, options = {}) {
   const apiKey = process.env.GEMINI_API_KEY;
+  const {
+    stage = "generate",
+    temperature = 0.3,
+    maxOutputTokens = 8192,
+    thinkingBudget = null,
+    systemInstruction = null,
+  } = options;
+
   const preferredModels = [
-    process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+    cachedWorkingGeminiModel,
+    process.env.GEMINI_MODEL || "gemini-2.5-flash-lite",
+    "gemini-2.5-flash",
+    "gemini-3.5-flash-lite",
     "gemini-3.5-flash",
     "gemini-3.0-flash",
-    "gemini-2.5-flash-lite",
-    "gemini-2.5-flash",
   ].filter((m, idx, arr) => m && arr.indexOf(m) === idx);
+
+  const sendRequest = async (model, includeThinkingConfig) => {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
+      apiKey
+    )}`;
+
+    const generationConfig = {
+      temperature,
+      maxOutputTokens,
+      responseMimeType: "application/json",
+    };
+    if (
+      includeThinkingConfig &&
+      thinkingBudget !== null &&
+      !modelsWithoutThinkingBudget.has(model)
+    ) {
+      generationConfig.thinkingConfig = { thinkingBudget };
+    }
+
+    const body = {
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      generationConfig,
+    };
+    if (systemInstruction) {
+      body.systemInstruction = { parts: [{ text: systemInstruction }] };
+    }
+
+    return fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  };
 
   const tryModels = async (models) => {
     let lastError = null;
     for (const model of models) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
-        apiKey
-      )}`;
+      let res = await sendRequest(model, true);
 
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.35,
-            maxOutputTokens: 16384,
-            responseMimeType: "application/json",
-          },
-        }),
-      });
+      // If a model rejects thinkingConfig with HTTP 400, retry once without thinkingConfig
+      if (res.status === 400 && thinkingBudget !== null && !modelsWithoutThinkingBudget.has(model)) {
+        const errPreview = await res.text();
+        if (/thinking/i.test(errPreview)) {
+          modelsWithoutThinkingBudget.add(model);
+          res = await sendRequest(model, false);
+        } else {
+          lastError = new Error(
+            `Gemini API (${model}) error (400): ${errPreview.slice(0, 280)}`
+          );
+          console.warn(`[gemini] ${lastError.message} — trying next available model`);
+          continue;
+        }
+      }
 
       if (!res.ok) {
         const errText = await res.text();
-        lastError = new Error(`Gemini API (${model}) error (${res.status}): ${errText.slice(0, 280)}`);
+        lastError = new Error(
+          `Gemini API (${model}) error (${res.status}): ${errText.slice(0, 280)}`
+        );
         if ([400, 404, 429, 500, 503].includes(res.status)) {
+          if (cachedWorkingGeminiModel === model) cachedWorkingGeminiModel = null;
           console.warn(`[gemini] ${lastError.message} — trying next available model`);
           continue;
         }
@@ -222,7 +337,9 @@ async function callGemini(prompt) {
         lastError = new Error(`Gemini API (${model}) returned empty content`);
         continue;
       }
-      console.log(`[gemini] Generated successfully using model: ${model}`);
+      cachedWorkingGeminiModel = model;
+      recordTokenUsage(stage, data.usageMetadata);
+      console.log(`[gemini:${stage}] Success via ${model}`);
       return parseJsonResponse(text);
     }
     return { __failed: true, error: lastError };
@@ -245,9 +362,16 @@ async function callGemini(prompt) {
   throw firstAttempt.error || new Error("All Gemini models failed");
 }
 
-async function callOpenAI(prompt) {
+async function callOpenAI(prompt, options = {}) {
   const apiKey = process.env.OPENAI_API_KEY;
-  const model = process.env.OPENAI_MODEL || "gpt-4o";
+  const model = process.env.OPENAI_MODEL || "gpt-4o-mini";
+  const {
+    stage = "generate",
+    temperature = 0.3,
+    maxOutputTokens = 8192,
+    systemInstruction = "Return only valid JSON.",
+  } = options;
+
   const res = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: {
@@ -256,13 +380,11 @@ async function callOpenAI(prompt) {
     },
     body: JSON.stringify({
       model,
-      temperature: 0.35,
+      temperature,
+      max_tokens: maxOutputTokens,
       response_format: { type: "json_object" },
       messages: [
-        {
-          role: "system",
-          content: "You are an expert medical insurance editorial analyst. Return only valid JSON.",
-        },
+        { role: "system", content: systemInstruction },
         { role: "user", content: prompt },
       ],
     }),
@@ -274,14 +396,22 @@ async function callOpenAI(prompt) {
   }
 
   const data = await res.json();
+  recordTokenUsage(stage, data.usage);
   const text = data?.choices?.[0]?.message?.content;
   if (!text) throw new Error("OpenAI API returned empty content");
   return parseJsonResponse(text);
 }
 
-async function callAnthropic(prompt) {
+async function callAnthropic(prompt, options = {}) {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   const model = process.env.ANTHROPIC_MODEL || "claude-3-7-sonnet-latest";
+  const {
+    stage = "generate",
+    temperature = 0.3,
+    maxOutputTokens = 8000,
+    systemInstruction = "Return only valid JSON.",
+  } = options;
+
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
@@ -291,8 +421,9 @@ async function callAnthropic(prompt) {
     },
     body: JSON.stringify({
       model,
-      max_tokens: 8000,
-      temperature: 0.35,
+      max_tokens: maxOutputTokens,
+      temperature,
+      system: systemInstruction,
       messages: [{ role: "user", content: prompt }],
     }),
   });
@@ -303,42 +434,84 @@ async function callAnthropic(prompt) {
   }
 
   const data = await res.json();
+  recordTokenUsage(stage, data.usage);
   const text = data?.content?.[0]?.text;
   if (!text) throw new Error("Anthropic API returned empty content");
   return parseJsonResponse(text);
 }
 
-async function invokeConfiguredLLM(prompt) {
-  if (process.env.GEMINI_API_KEY) return callGemini(prompt);
-  if (process.env.OPENAI_API_KEY) return callOpenAI(prompt);
-  if (process.env.ANTHROPIC_API_KEY) return callAnthropic(prompt);
+async function invokeConfiguredLLM(prompt, options = {}) {
+  if (process.env.GEMINI_API_KEY) return callGemini(prompt, options);
+  if (process.env.OPENAI_API_KEY) return callOpenAI(prompt, options);
+  if (process.env.ANTHROPIC_API_KEY) return callAnthropic(prompt, options);
   return null;
 }
 
-async function runAiFactCheckPass(article, dossier) {
-  const checkPrompt = `You are an independent medical insurance compliance and fact-checking editor.
-Review this draft article for:
-1. Any fabricated dollar figures, premiums, statutory caps, or unverified statistics.
-2. Any inaccurate federal Medicare, ACA, Medicaid, COBRA, or IRS coverage claims.
-3. Any individualized medical, legal, or insurance advice or fabricated credentials.
+function buildCompactPlainTextForFactCheck(article) {
+  const parts = [
+    `TITLE: ${article.title || ""}`,
+    `INTRO: ${article.introduction || ""}`,
+  ];
+  for (const sec of article.sections || []) {
+    parts.push(`## ${sec.heading || ""}`);
+    if (sec.body?.length) parts.push(sec.body.join(" "));
+    if (sec.bullets?.length) parts.push(sec.bullets.map((b) => `- ${b}`).join("\n"));
+    for (const sub of sec.subsections || []) {
+      parts.push(`### ${sub.heading || ""}`);
+      if (sub.body?.length) parts.push(sub.body.join(" "));
+      if (sub.bullets?.length) parts.push(sub.bullets.map((b) => `- ${b}`).join("\n"));
+    }
+    if (sec.practicalExample) {
+      parts.push(
+        `EXAMPLE (${sec.practicalExample.title}): ${sec.practicalExample.scenario} Takeaway: ${sec.practicalExample.takeaway}`
+      );
+    }
+    if (sec.callout) {
+      parts.push(`CALLOUT (${sec.callout.title}): ${sec.callout.text}`);
+    }
+  }
+  for (const faq of article.faqs || []) {
+    parts.push(`Q: ${faq.question} A: ${faq.answer}`);
+  }
+  if (article.conclusion) {
+    parts.push(`CONCLUSION: ${article.conclusion}`);
+  }
+  return parts.join("\n");
+}
 
-Authoritative sources used:
-${JSON.stringify(dossier.sources, null, 2)}
+/**
+ * Token-optimized compliance & factual audit pass.
+ * Sends compact plain text instead of raw JSON (~40% fewer input tokens),
+ * caps output at 512 tokens, and disables unnecessary thinking tokens.
+ */
+export async function runFactCheckOnArticle(article, dossier) {
+  const hasApiKey = Boolean(
+    process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY || process.env.ANTHROPIC_API_KEY
+  );
+  if (!hasApiKey) return [];
 
-Draft article title: ${article.title}
-Draft introduction: ${article.introduction}
-Draft sections: ${JSON.stringify(article.sections)}
-Draft FAQs: ${JSON.stringify(article.faqs || [])}
-Draft conclusion: ${article.conclusion || ""}
+  const sourceList = (dossier?.sources || [])
+    .map((s) => `${s.publisher}: ${s.title}`)
+    .join("; ");
 
-Return JSON ONLY:
-{
-  "passed": true | false,
-  "issues": ["list of specific factual or compliance concerns ONLY — do not comment on JSON formatting; return an empty array if accurate"]
-}`;
+  const checkPrompt = `Audit this US/CA health insurance article ONLY for:
+1) Fabricated dollar figures, premiums, statutory caps, or unverified stats.
+2) Inaccurate Medicare, ACA, Medicaid, COBRA, or IRS rules.
+3) Individualized advice, guarantees, or fabricated credentials.
+Sources: ${sourceList}
+
+TEXT:
+${buildCompactPlainTextForFactCheck(article)}
+
+Return JSON ONLY: {"passed":true|false,"issues":["concise factual/compliance issues only; empty array if accurate"]}`;
 
   try {
-    const result = await invokeConfiguredLLM(checkPrompt);
+    const result = await invokeConfiguredLLM(checkPrompt, {
+      stage: "fact-check",
+      temperature: 0.1,
+      maxOutputTokens: 512,
+      thinkingBudget: 0,
+    });
     if (result && Array.isArray(result.issues)) {
       return result.issues.filter(Boolean);
     }
@@ -362,6 +535,7 @@ export async function generateArticleFromResearch({
   featured = false,
   editorialPriority = 80,
   revisionFeedback = [],
+  runFactCheck = false,
 }) {
   const internalLinks = selectInternalLinks(category, existingArticles);
   const hasApiKey = Boolean(
@@ -376,11 +550,17 @@ export async function generateArticleFromResearch({
       topicPlan,
       category,
       dossier,
-      internalLinks,
       revisionFeedback,
     });
-    generated = await invokeConfiguredLLM(prompt);
-    factCheckIssues = await runAiFactCheckPass(generated, dossier);
+    generated = await invokeConfiguredLLM(prompt, {
+      stage: revisionFeedback.length > 0 ? "revise" : "generate",
+      temperature: 0.3,
+      maxOutputTokens: 6144,
+      thinkingBudget: 512,
+    });
+    if (runFactCheck) {
+      factCheckIssues = await runFactCheckOnArticle(generated, dossier);
+    }
   } else {
     // Allow verified curated staging articles for local Phase 13 testing; block silent fallback in live production
     const curated = getVerifiedStagingArticle({
@@ -406,17 +586,22 @@ export async function generateArticleFromResearch({
     id: `${batchDateLA}-${finalSlug}`,
     slug: finalSlug,
     title: finalTitle,
-    seoTitle: generated.seoTitle || finalTitle.slice(0, 60),
-    metaDescription: generated.metaDescription || generated.excerpt?.slice(0, 158) || "",
+    seoTitle: normalizeSeoTitle(generated.seoTitle, finalTitle, topicPlan.applicableYear),
+    metaDescription: normalizeMetaDescription(
+      generated.metaDescription,
+      generated.excerpt,
+      topicPlan.applicableYear
+    ),
     excerpt: generated.excerpt || "",
     category: category.slug,
     categoryName: category.name,
     primaryKeyword: topicPlan.primaryKeyword,
     secondaryKeywords: topicPlan.secondaryKeywords,
     searchIntent: topicPlan.searchIntent,
-    tags: Array.isArray(generated.tags) && generated.tags.length > 0
-      ? generated.tags
-      : [category.name, ...topicPlan.secondaryKeywords.slice(0, 3)],
+    tags:
+      Array.isArray(generated.tags) && generated.tags.length > 0
+        ? generated.tags
+        : [category.name, ...topicPlan.secondaryKeywords.slice(0, 3)],
     author: DEFAULT_AUTHOR,
     publishedAt: nowIso,
     updatedAt: nowIso,
@@ -458,4 +643,230 @@ export async function generateArticleFromResearch({
       },
     ],
   };
+}
+
+/**
+ * Compact translation payload strips static metadata (id, level, callout.type, disclaimer)
+ * and pretty-print whitespace to minimize input & output tokens (~45% fewer tokens).
+ * Static fields are deterministically re-attached in normalizeKoreanTranslation().
+ */
+function buildKoreanTranslationPrompt(article) {
+  const compactSource = {
+    t: article.title,
+    x: article.excerpt,
+    g: article.tags || [],
+    i: article.introduction,
+    s: (article.sections || []).map((sec) => {
+      const entry = { h: sec.heading, b: sec.body || [] };
+      if (sec.bullets?.length) entry.u = sec.bullets;
+      if (sec.subsections?.length) {
+        entry.sub = sec.subsections.map((sub) => {
+          const se = { h: sub.heading, b: sub.body || [] };
+          if (sub.bullets?.length) se.u = sub.bullets;
+          return se;
+        });
+      }
+      if (sec.practicalExample) {
+        entry.ex = [
+          sec.practicalExample.title,
+          sec.practicalExample.scenario,
+          sec.practicalExample.takeaway,
+        ];
+      }
+      if (sec.callout) {
+        entry.co = [sec.callout.title, sec.callout.text];
+      }
+      return entry;
+    }),
+    f: (article.faqs || []).map((faq) => [faq.question, faq.answer]),
+    c: article.conclusion || "",
+    ...(article.cta
+      ? { cta: [article.cta.heading, article.cta.description, article.cta.primaryLabel] }
+      : {}),
+  };
+
+  return `Translate this US/California health insurance JSON into clear, natural, polite Korean (합니다/해요) for Korean-American readers.
+Rules: Keep exact JSON keys & array lengths; preserve \\n\\n paragraph breaks; never alter numbers, dates, deadlines, or official names (Medicare.gov, HealthCare.gov, CMS, IRS, SSA.gov, Covered California, Medi-Cal, COBRA, HSA, EOB, APTC, IEP, SEP). Return minified JSON only.
+${JSON.stringify(compactSource)}`;
+}
+
+function normalizeKoreanTranslation(raw, originalArticle) {
+  if (!raw || typeof raw !== "object") return null;
+
+  // Support both compact keys (t, x, g, i, s, f, c, cta) and full keys (curated library)
+  const title = raw.t ?? raw.title;
+  const excerpt = raw.x ?? raw.excerpt;
+  const tags = raw.g ?? raw.tags;
+  const introduction = raw.i ?? raw.introduction;
+  const rawSections = raw.s ?? raw.sections;
+  const rawFaqs = raw.f ?? raw.faqs;
+  const conclusion = raw.c ?? raw.conclusion;
+  const rawCta = raw.cta;
+
+  if (!title || !introduction || !Array.isArray(rawSections) || rawSections.length === 0) {
+    return null;
+  }
+
+  const origSections = originalArticle.sections || [];
+  const normalizedSections = origSections.map((origSec, idx) => {
+    const trSec =
+      rawSections.find((s) => s && s.id && s.id === origSec.id) || rawSections[idx] || {};
+    const origSubs = origSec.subsections || [];
+    const trSubs = Array.isArray(trSec.sub ?? trSec.subsections)
+      ? trSec.sub ?? trSec.subsections
+      : [];
+
+    const trBody = trSec.b ?? trSec.body;
+    const trBullets = trSec.u ?? trSec.bullets;
+    const trEx = trSec.ex ?? trSec.practicalExample;
+    const trCo = trSec.co ?? trSec.callout;
+
+    return {
+      id: origSec.id,
+      heading: String(trSec.h ?? trSec.heading ?? origSec.heading),
+      level: 2,
+      body: Array.isArray(trBody) && trBody.length > 0 ? trBody.map(String) : origSec.body,
+      ...(origSec.bullets && origSec.bullets.length > 0
+        ? {
+            bullets:
+              Array.isArray(trBullets) && trBullets.length > 0
+                ? trBullets.map(String)
+                : origSec.bullets,
+          }
+        : {}),
+      ...(origSubs.length > 0
+        ? {
+            subsections: origSubs.map((origSub, sIdx) => {
+              const trSub =
+                trSubs.find((s) => s && s.id && s.id === origSub.id) || trSubs[sIdx] || {};
+              const trSubBody = trSub.b ?? trSub.body;
+              const trSubBullets = trSub.u ?? trSub.bullets;
+              return {
+                id: origSub.id,
+                heading: String(trSub.h ?? trSub.heading ?? origSub.heading),
+                body:
+                  Array.isArray(trSubBody) && trSubBody.length > 0
+                    ? trSubBody.map(String)
+                    : origSub.body,
+                ...(origSub.bullets && origSub.bullets.length > 0
+                  ? {
+                      bullets:
+                        Array.isArray(trSubBullets) && trSubBullets.length > 0
+                          ? trSubBullets.map(String)
+                          : origSub.bullets,
+                    }
+                  : {}),
+              };
+            }),
+          }
+        : {}),
+      ...(origSec.practicalExample
+        ? {
+            practicalExample: Array.isArray(trEx)
+              ? {
+                  title: String(trEx[0] || origSec.practicalExample.title),
+                  scenario: String(trEx[1] || origSec.practicalExample.scenario),
+                  takeaway: String(trEx[2] || origSec.practicalExample.takeaway),
+                }
+              : {
+                  title: trEx?.title || origSec.practicalExample.title,
+                  scenario: trEx?.scenario || origSec.practicalExample.scenario,
+                  takeaway: trEx?.takeaway || origSec.practicalExample.takeaway,
+                },
+          }
+        : {}),
+      ...(origSec.callout
+        ? {
+            callout: Array.isArray(trCo)
+              ? {
+                  type: origSec.callout.type,
+                  title: String(trCo[0] || origSec.callout.title),
+                  text: String(trCo[1] || origSec.callout.text),
+                }
+              : {
+                  type: origSec.callout.type,
+                  title: trCo?.title || origSec.callout.title,
+                  text: trCo?.text || origSec.callout.text,
+                },
+          }
+        : {}),
+    };
+  });
+
+  const origFaqs = originalArticle.faqs || [];
+  const trFaqs = Array.isArray(rawFaqs) ? rawFaqs : [];
+  const normalizedFaqs = origFaqs.map((origFaq, idx) => {
+    const item = trFaqs[idx];
+    if (Array.isArray(item)) {
+      return {
+        question: String(item[0] || origFaq.question),
+        answer: String(item[1] || origFaq.answer),
+      };
+    }
+    return {
+      question: item?.question || origFaq.question,
+      answer: item?.answer || origFaq.answer,
+    };
+  });
+
+  let normalizedCta;
+  if (Array.isArray(rawCta)) {
+    normalizedCta = {
+      heading: String(rawCta[0] || originalArticle.cta?.heading || "").trim(),
+      description: String(rawCta[1] || originalArticle.cta?.description || "").trim(),
+      primaryLabel: String(rawCta[2] || originalArticle.cta?.primaryLabel || "").trim(),
+    };
+  } else if (rawCta && typeof rawCta === "object") {
+    normalizedCta = {
+      heading: String(rawCta.heading || originalArticle.cta?.heading || "").trim(),
+      description: String(rawCta.description || originalArticle.cta?.description || "").trim(),
+      primaryLabel: String(rawCta.primaryLabel || originalArticle.cta?.primaryLabel || "").trim(),
+    };
+  }
+
+  return {
+    title: String(title).trim(),
+    excerpt: String(excerpt || originalArticle.excerpt || "").trim(),
+    tags:
+      Array.isArray(tags) && tags.length > 0 ? tags.map(String) : originalArticle.tags || [],
+    introduction: String(introduction).trim(),
+    sections: normalizedSections,
+    faqs: normalizedFaqs,
+    conclusion: String(conclusion || originalArticle.conclusion || "").trim(),
+    cta: normalizedCta,
+    disclaimer: MANDATORY_DISCLAIMER_KO,
+    translatedAt: new Date().toISOString(),
+  };
+}
+
+/**
+ * Automatically translates a validated BlogArticle into Korean using the
+ * configured LLM provider (Gemini / OpenAI / Anthropic), or returns a
+ * verified curated Korean translation during offline staging tests.
+ */
+export async function translateArticleToKorean(article) {
+  const hasApiKey = Boolean(
+    process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY || process.env.ANTHROPIC_API_KEY
+  );
+
+  if (hasApiKey) {
+    const prompt = buildKoreanTranslationPrompt(article);
+    const raw = await invokeConfiguredLLM(prompt, {
+      stage: "translate-ko",
+      temperature: 0.2,
+      maxOutputTokens: 6144,
+      thinkingBudget: 0,
+    });
+    const normalized = normalizeKoreanTranslation(raw, article);
+    if (!normalized) {
+      throw new Error("Korean translation response failed structure validation");
+    }
+    return normalized;
+  }
+
+  const curatedKo = getVerifiedStagingKoreanTranslation({
+    categorySlug: article.category,
+    applicableYear: article.applicableYear,
+  });
+  return curatedKo ? normalizeKoreanTranslation(curatedKo, article) : null;
 }

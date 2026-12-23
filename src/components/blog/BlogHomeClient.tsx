@@ -20,6 +20,11 @@ import BlogLeadCta from "./BlogLeadCta";
 import { BLOG_CATEGORIES } from "@/lib/blog/categories";
 import { BlogArticleSummary, CategoryGroup } from "@/lib/blog/types";
 import { trackBlogEvent } from "@/components/shared/AnalyticsScripts";
+import {
+  BLOG_UI_TRANSLATIONS,
+  getLocalizedCategoryGroup,
+  getLocalizedCategoryName,
+} from "@/lib/blog/translations";
 
 interface BlogHomeClientProps {
   articles: BlogArticleSummary[];
@@ -63,7 +68,11 @@ export default function BlogHomeClient({
       const haystack = [
         article.title,
         article.excerpt,
+        article.ko?.title || "",
+        article.ko?.excerpt || "",
+        ...(article.ko?.tags || []),
         article.categoryName,
+        getLocalizedCategoryName(article.category, article.categoryName, "ko"),
         article.primaryKeyword,
         ...article.secondaryKeywords,
         ...article.tags,
@@ -92,7 +101,9 @@ export default function BlogHomeClient({
 
   return (
     <BlogPageShell defaultService="General Insurance Question">
-      {({ openConsultation }) => (
+      {({ openConsultation, lang }) => {
+        const ui = BLOG_UI_TRANSLATIONS[lang];
+        return (
         <>
           {/* Hero Header */}
           <section className="bg-gradient-to-br from-brand-navy-950 via-brand-navy to-brand-navy-800 text-white py-14 sm:py-20 relative overflow-hidden">
@@ -101,32 +112,32 @@ export default function BlogHomeClient({
               {/* Breadcrumb */}
               <nav aria-label="Breadcrumb" className="text-xs text-slate-300 mb-6 flex items-center gap-2">
                 <Link href="/" className="hover:text-brand-teal-300 transition">
-                  Home
+                  {ui.breadcrumbHome}
                 </Link>
                 <span className="text-slate-500">/</span>
-                <span className="text-white font-semibold">Medical Insurance Resource Center</span>
+                <span className="text-white font-semibold">{ui.breadcrumbResourceCenter}</span>
               </nav>
 
               <div className="max-w-3xl">
                 <div className="inline-flex flex-wrap items-center gap-2 mb-4">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-teal/20 text-brand-teal-300 border border-brand-teal/30 text-xs font-bold">
                     <ShieldCheck className="w-3.5 h-3.5" />
-                    Fact-Checked Against CMS, Medicare.gov & HealthCare.gov
+                    {ui.heroBadge}
                   </span>
                   {isStagingPreview && (
                     <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-bold">
                       <Sparkles className="w-3.5 h-3.5" />
-                      Staging Preview Active
+                      {ui.stagingPreviewBadge}
                     </span>
                   )}
                 </div>
 
                 <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
-                  Medical Insurance{" "}
-                  <span className="text-brand-teal-400">Resource Center</span>
+                  {ui.heroTitlePrefix}{" "}
+                  <span className="text-brand-teal-400">{ui.heroTitleHighlight}</span>
                 </h1>
                 <p className="text-slate-300 text-base sm:text-lg mt-4 leading-relaxed">
-                  Clear, source-verified guides on Medicare, Affordable Care Act Marketplace plans, Covered California subsidies, deductibles, claims, and small business group benefits—written for consumers, updated every weekday.
+                  {ui.heroDesc}
                 </p>
 
                 {/* Live Search Bar */}
@@ -141,15 +152,15 @@ export default function BlogHomeClient({
                         trackBlogEvent("blog_search", { search_term: e.target.value });
                       }
                     }}
-                    placeholder="Search Medicare Part D, deductibles, COBRA, Covered California, EOB..."
-                    aria-label="Search medical insurance articles"
+                    placeholder={ui.searchPlaceholder}
+                    aria-label={ui.searchAriaLabel}
                     className="w-full pl-12 pr-12 py-4 rounded-xl bg-white text-slate-900 placeholder:text-slate-400 shadow-elevated border border-white/20 focus:outline-none focus:ring-2 focus:ring-brand-teal text-sm sm:text-base"
                   />
                   {searchQuery && (
                     <button
                       type="button"
                       onClick={() => setSearchQuery("")}
-                      aria-label="Clear search"
+                      aria-label={ui.clearSearch}
                       className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
                     >
                       <X className="w-4 h-4" />
@@ -171,7 +182,7 @@ export default function BlogHomeClient({
                         : "bg-white/10 text-slate-200 hover:bg-white/20"
                     }`}
                   >
-                    All Topics ({articles.length})
+                    {ui.allTopics} ({articles.length})
                   </button>
                   {CATEGORY_GROUPS.map((group) => (
                     <button
@@ -188,7 +199,7 @@ export default function BlogHomeClient({
                           : "bg-white/10 text-slate-200 hover:bg-white/20"
                       }`}
                     >
-                      {group}
+                      {getLocalizedCategoryGroup(group, lang)}
                     </button>
                   ))}
                 </div>
@@ -202,10 +213,10 @@ export default function BlogHomeClient({
               <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center max-w-2xl mx-auto shadow-soft">
                 <BookOpen className="w-12 h-12 text-brand-teal mx-auto mb-4" />
                 <h2 className="text-2xl font-extrabold text-brand-navy">
-                  Daily Medical Insurance Guides Launching Soon
+                  {ui.emptyTitle}
                 </h2>
                 <p className="text-slate-600 text-sm sm:text-base mt-3 leading-relaxed">
-                  Our automated weekday publishing schedule (Monday through Friday at 6:00 AM PT) delivers a new fact-checked health insurance guide every weekday. Have an urgent question about Medicare, Covered California, or Group Health?
+                  {ui.emptyDesc}
                 </p>
                 <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                   <button
@@ -213,13 +224,13 @@ export default function BlogHomeClient({
                     onClick={() => openConsultation("General Insurance Question")}
                     className="px-6 py-3 rounded-xl bg-brand-teal hover:bg-brand-teal-700 text-white font-bold text-sm shadow-sm transition cursor-pointer"
                   >
-                    Book Free 1-on-1 Consultation
+                    {ui.emptyPrimaryBtn}
                   </button>
                   <Link
                     href="/contact"
                     className="px-6 py-3 rounded-xl border border-slate-300 text-brand-navy font-semibold text-sm hover:bg-slate-50 transition"
                   >
-                    Contact Our Agency
+                    {ui.emptySecondaryBtn}
                   </Link>
                 </div>
               </div>
@@ -231,20 +242,20 @@ export default function BlogHomeClient({
                     <div className="flex items-center justify-between mb-6">
                       <div>
                         <span className="text-xs font-bold uppercase tracking-wider text-brand-teal">
-                          Editorially Verified Highlights
+                          {ui.featuredEyebrow}
                         </span>
                         <h2 className="text-2xl sm:text-3xl font-extrabold text-brand-navy mt-1">
-                          Featured Guides
+                          {ui.featuredTitle}
                         </h2>
                       </div>
                     </div>
 
                     <div className="space-y-6">
-                      <ArticleCard article={leadFeatured} featured />
+                      <ArticleCard article={leadFeatured} featured lang={lang} />
                       {secondaryFeatured.length > 0 && (
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           {secondaryFeatured.map((article) => (
-                            <ArticleCard key={article.slug} article={article} />
+                            <ArticleCard key={article.slug} article={article} lang={lang} />
                           ))}
                         </div>
                       )}
@@ -261,8 +272,8 @@ export default function BlogHomeClient({
                         <Clock className="w-5 h-5 text-brand-teal" />
                         <h2 className="text-2xl font-extrabold text-brand-navy">
                           {isFiltering
-                            ? `Matching Articles (${filteredArticles.length})`
-                            : "Recently Published Articles"}
+                            ? `${ui.matchingArticles} (${filteredArticles.length})`
+                            : ui.recentlyPublished}
                         </h2>
                       </div>
                       {isFiltering && (
@@ -272,7 +283,7 @@ export default function BlogHomeClient({
                           className="inline-flex items-center gap-1 text-xs font-bold text-brand-teal hover:text-brand-teal-700 cursor-pointer"
                         >
                           <X className="w-3.5 h-3.5" />
-                          Reset Filters
+                          {ui.resetFilters}
                         </button>
                       )}
                     </div>
@@ -281,24 +292,24 @@ export default function BlogHomeClient({
                       <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center">
                         <SlidersHorizontal className="w-10 h-10 text-slate-400 mx-auto mb-3" />
                         <h3 className="text-lg font-bold text-brand-navy">
-                          No articles match your current filter
+                          {ui.noMatchesTitle}
                         </h3>
                         <p className="text-sm text-slate-600 mt-1">
-                          Try a broader search term or browse all 34 medical insurance categories below.
+                          {ui.noMatchesDesc}
                         </p>
                         <button
                           type="button"
                           onClick={handleClearFilters}
                           className="mt-4 px-5 py-2.5 rounded-xl bg-brand-teal text-white text-sm font-bold hover:bg-brand-teal-700 transition cursor-pointer"
                         >
-                          Show All Articles
+                          {ui.showAllArticles}
                         </button>
                       </div>
                     ) : (
                       <>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           {displayedArticles.map((article) => (
-                            <ArticleCard key={article.slug} article={article} />
+                            <ArticleCard key={article.slug} article={article} lang={lang} />
                           ))}
                         </div>
 
@@ -309,7 +320,7 @@ export default function BlogHomeClient({
                               onClick={() => setVisibleCount((c) => c + 10)}
                               className="px-6 py-3 rounded-xl bg-white border border-slate-300 hover:border-brand-teal hover:text-brand-teal text-brand-navy font-bold text-sm shadow-sm transition cursor-pointer"
                             >
-                              Load More Articles ({filteredArticles.length - visibleCount} remaining)
+                              {ui.loadMore} ({filteredArticles.length - visibleCount} {ui.remaining})
                             </button>
                           </div>
                         )}
@@ -324,7 +335,7 @@ export default function BlogHomeClient({
                       <div className="flex items-center gap-2 mb-5 pb-3 border-b border-slate-100">
                         <TrendingUp className="w-5 h-5 text-brand-teal" />
                         <h3 className="text-lg font-extrabold text-brand-navy">
-                          Popular Guides
+                          {ui.popularTitle}
                         </h3>
                       </div>
                       <ol className="space-y-4">
@@ -338,12 +349,14 @@ export default function BlogHomeClient({
                                 href={`/blog/${item.slug}`}
                                 className="text-sm font-bold text-brand-navy group-hover:text-brand-teal transition leading-snug block"
                               >
-                                {item.title}
+                                {lang === "ko" && item.ko?.title ? item.ko.title : item.title}
                               </Link>
                               <div className="text-[11px] text-slate-500 mt-1 flex items-center gap-2">
-                                <span>{item.categoryName}</span>
+                                <span>
+                                  {getLocalizedCategoryName(item.category, item.categoryName, lang)}
+                                </span>
                                 <span>•</span>
-                                <span>{formatPublishDate(item.publishedAt)}</span>
+                                <span>{formatPublishDate(item.publishedAt, lang)}</span>
                               </div>
                             </div>
                           </li>
@@ -354,37 +367,38 @@ export default function BlogHomeClient({
                     {/* Lead Generation Sidebar CTA */}
                     <BlogLeadCta
                       variant="sidebar"
-                      heading="Need Help Comparing Plans?"
-                      description="Get unbiased, $0-cost guidance from a California-licensed independent insurance broker for Medicare, Covered California, or Small Group plans."
-                      primaryLabel="Request Free Consultation"
+                      heading={ui.sidebarCtaHeading}
+                      description={ui.sidebarCtaDesc}
+                      primaryLabel={ui.sidebarCtaBtn}
                       onOpenConsultation={openConsultation}
+                      lang={lang}
                     />
 
                     {/* Explore Service Pillars */}
                     <div className="bg-white rounded-2xl border border-slate-200/80 shadow-soft p-6">
                       <h3 className="text-base font-extrabold text-brand-navy mb-4">
-                        Explore Coverage Options
+                        {ui.exploreCoverageTitle}
                       </h3>
                       <div className="space-y-2.5 text-sm">
                         <Link
                           href="/medicare"
                           className="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-brand-teal-50 text-brand-navy font-semibold transition"
                         >
-                          <span>Medicare Solutions (Age 65+)</span>
+                          <span>{ui.exploreMedicare}</span>
                           <ArrowRight className="w-4 h-4 text-brand-teal" />
                         </Link>
                         <Link
                           href="/covered-california"
                           className="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-brand-teal-50 text-brand-navy font-semibold transition"
                         >
-                          <span>Covered California & ACA</span>
+                          <span>{ui.exploreCoveredCa}</span>
                           <ArrowRight className="w-4 h-4 text-brand-teal" />
                         </Link>
                         <Link
                           href="/group-health"
                           className="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-brand-teal-50 text-brand-navy font-semibold transition"
                         >
-                          <span>Small Business Group Plans</span>
+                          <span>{ui.exploreGroupHealth}</span>
                           <ArrowRight className="w-4 h-4 text-brand-teal" />
                         </Link>
                       </div>
@@ -400,14 +414,14 @@ export default function BlogHomeClient({
                 <div>
                   <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-teal">
                     <FolderOpen className="w-4 h-4" />
-                    Comprehensive Health Insurance Library
+                    {ui.topicsEyebrow}
                   </span>
                   <h2 className="text-2xl sm:text-3xl font-extrabold text-brand-navy mt-1">
-                    Browse All 34 Insurance Topics
+                    {ui.topicsTitle}
                   </h2>
                 </div>
                 <p className="text-sm text-slate-600 max-w-md">
-                  Our editorial pipeline rotates across all core medical insurance topics every weekday to cover federal rules, state guidelines, and real-world consumer questions.
+                  {ui.topicsDesc}
                 </p>
               </div>
 
@@ -420,7 +434,7 @@ export default function BlogHomeClient({
                       className="bg-white rounded-2xl border border-slate-200/80 shadow-soft p-6"
                     >
                       <h3 className="text-base font-extrabold text-brand-navy mb-4 pb-2 border-b border-slate-100">
-                        {group}
+                        {getLocalizedCategoryGroup(group, lang)}
                       </h3>
                       <ul className="space-y-2">
                         {groupCategories.map((cat) => {
@@ -431,7 +445,9 @@ export default function BlogHomeClient({
                                 href={`/blog/category/${cat.slug}`}
                                 className="flex items-center justify-between gap-2 py-1.5 px-2 -mx-2 rounded-lg hover:bg-brand-teal-50 text-sm text-slate-700 hover:text-brand-navy font-medium transition"
                               >
-                                <span className="truncate">{cat.name}</span>
+                                <span className="truncate">
+                                  {getLocalizedCategoryName(cat.slug, cat.name, lang)}
+                                </span>
                                 <span
                                   className={`text-xs px-2 py-0.5 rounded-full font-semibold shrink-0 ${
                                     count > 0
@@ -456,15 +472,17 @@ export default function BlogHomeClient({
             <section className="mt-16">
               <BlogLeadCta
                 variant="banner"
-                heading="Still Have Questions About Your Coverage?"
-                description="Navigating Medicare enrollment windows, Covered California income subsidies, or employer group options does not have to be confusing. Speak with a licensed broker at Ultra Pro One Insurance Solutions for personalized, zero-fee guidance."
-                primaryLabel="Speak With a Licensed Insurance Professional"
+                heading={ui.bottomCtaHeading}
+                description={ui.bottomCtaDesc}
+                primaryLabel={ui.bottomCtaBtn}
                 onOpenConsultation={openConsultation}
+                lang={lang}
               />
             </section>
           </div>
         </>
-      )}
+        );
+      }}
     </BlogPageShell>
   );
 }

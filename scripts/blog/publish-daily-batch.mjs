@@ -9,7 +9,13 @@ import {
 } from "./config.mjs";
 import { loadRegistry, saveRegistry, selectDailyTopics } from "./topic-planner.mjs";
 import { researchTopic } from "./researcher.mjs";
-import { generateArticleFromResearch } from "./article-generator.mjs";
+import {
+  generateArticleFromResearch,
+  getTokenUsageSummary,
+  resetTokenUsage,
+  runFactCheckOnArticle,
+  translateArticleToKorean,
+} from "./article-generator.mjs";
 import { generateFeaturedImage } from "./image-generator.mjs";
 import { evaluateArticleQuality } from "./quality-gate.mjs";
 import { updateSitemapsAndFeeds } from "./sitemap-generator.mjs";
@@ -119,6 +125,7 @@ async function withSafeRetries(fn, { attempts = 3, label = "operation" } = {}) {
 }
 
 export async function runDailyBatch(options = {}) {
+  resetTokenUsage();
   const startedAt = new Date().toISOString();
   const mode = options.staging ? "staging" : "production";
   const targetCount = options.count || BATCH_SIZE;
@@ -282,13 +289,13 @@ export async function runDailyBatch(options = {}) {
         applicableYear: draftArticle.applicableYear,
       });
 
-      // Evaluate against strict 100-point editorial & SEO rubric (min score: 90)
+      // Evaluate deterministic editorial & SEO rubric BEFORE spending tokens on AI fact-checking
       let audit = evaluateArticleQuality(draftArticle, {
         existingArticles,
         batchSiblings,
       });
 
-      // If AI draft falls just short of 90 (e.g. minor word count or SEO length miss), run 1 targeted revision pass
+      // If AI draft falls just short of 90 (e.g. minor word count or structure miss), run 1 targeted revision pass first
       const hasAiKey = Boolean(
         process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY || process.env.ANTHROPIC_API_KEY
       );
@@ -318,6 +325,18 @@ export async function runDailyBatch(options = {}) {
         if (revisedAudit.totalScore > audit.totalScore) {
           draftArticle = revised;
           audit = revisedAudit;
+        }
+      }
+
+      // Run token-optimized AI fact-check pass ONCE only on drafts that passed deterministic quality checks
+      if (audit.passed && hasAiKey) {
+        const factCheckIssues = await runFactCheckOnArticle(draftArticle, dossier);
+        if (factCheckIssues.length > 0) {
+          draftArticle.factCheckIssues = factCheckIssues;
+          audit = evaluateArticleQuality(draftArticle, {
+            existingArticles,
+            batchSiblings,
+          });
         }
       }
 
@@ -374,6 +393,27 @@ export async function runDailyBatch(options = {}) {
           `[daily-batch] HELD FOR HUMAN REVIEW "${draftArticle.slug}": ${audit.humanReviewReasons.join("; ")}`
         );
         continue;
+      }
+
+      // Automatically translate validated article into Korean
+      if (process.env.BLOG_SKIP_KOREAN_TRANSLATION !== "true") {
+        try {
+          const koTranslation = await withSafeRetries(
+            () => translateArticleToKorean(draftArticle),
+            { attempts: 2, label: `translate-ko:${draftArticle.slug}` }
+          );
+          if (koTranslation) {
+            draftArticle.translations = {
+              ...(draftArticle.translations || {}),
+              ko: koTranslation,
+            };
+            console.log(`[daily-batch] Korean translation ready for "${draftArticle.slug}"`);
+          }
+        } catch (err) {
+          console.warn(
+            `[daily-batch] Korean translation skipped for "${draftArticle.slug}" (English will still publish): ${err.message}`
+          );
+        }
       }
 
       draftArticle.status = mode === "staging" ? "staging" : "published";
@@ -450,9 +490,12 @@ export async function runDailyBatch(options = {}) {
     report.sitemapUpdated = true;
   }
 
+  report.tokenUsage = getTokenUsageSummary();
   report.completedAt = new Date().toISOString();
   const reportPath = saveRunReport(report);
-  console.log(`[daily-batch] Batch complete (${report.status}): ${report.publishedCount}/${targetCount} published. Report: ${reportPath}`);
+  console.log(
+    `[daily-batch] Batch complete (${report.status}): ${report.publishedCount}/${targetCount} published. Tokens: ${report.tokenUsage.totalTokens} (${report.tokenUsage.calls} API calls). Report: ${reportPath}`
+  );
 
   if (!options.skipNotify) {
     await sendBatchNotification(report);
