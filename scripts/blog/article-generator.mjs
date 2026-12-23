@@ -327,12 +327,14 @@ ${JSON.stringify(dossier.sources, null, 2)}
 
 Draft article title: ${article.title}
 Draft introduction: ${article.introduction}
-Draft sections: ${JSON.stringify(article.sections).slice(0, 10000)}
+Draft sections: ${JSON.stringify(article.sections)}
+Draft FAQs: ${JSON.stringify(article.faqs || [])}
+Draft conclusion: ${article.conclusion || ""}
 
 Return JSON ONLY:
 {
   "passed": true | false,
-  "issues": ["list of specific factual or compliance concerns, empty array if accurate"]
+  "issues": ["list of specific factual or compliance concerns ONLY — do not comment on JSON formatting; return an empty array if accurate"]
 }`;
 
   try {

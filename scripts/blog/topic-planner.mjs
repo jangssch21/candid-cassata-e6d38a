@@ -386,9 +386,22 @@ export function titleSimilarity(a, b) {
  * Selects BATCH_SIZE (default 1) completely distinct topic(s) per weekday,
  * rotating across all 34 categories and preventing duplicates against all existing articles.
  */
-export function selectDailyTopics({ count = BATCH_SIZE, registry = loadRegistry(), year = new Date().getFullYear() } = {}) {
-  const existingSlugs = new Set([...(registry.publishedSlugs || []), ...(registry.stagingSlugs || [])]);
-  const existingTitles = registry.publishedTitles || [];
+export function selectDailyTopics({
+  count = BATCH_SIZE,
+  registry = loadRegistry(),
+  year = new Date().getFullYear(),
+  mode = "production",
+  existingArticles = [],
+} = {}) {
+  const existingSlugs = new Set([
+    ...(registry.publishedSlugs || []),
+    ...(mode === "staging" ? registry.stagingSlugs || [] : []),
+    ...existingArticles.map((a) => a?.slug).filter(Boolean),
+  ]);
+  const existingTitles = [
+    ...(registry.publishedTitles || []),
+    ...existingArticles.map((a) => a?.title).filter(Boolean),
+  ];
   const categoryLastUsed = registry.categoryLastUsed || {};
   const gscQueries = loadGscOpportunityQueries();
 

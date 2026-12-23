@@ -201,7 +201,8 @@ export async function runDailyBatch(options = {}) {
     }
   }
 
-  const existingArticles = readExistingArticles(true);
+  // In production mode, check only live published articles so old staging test files never block production publishing
+  const existingArticles = readExistingArticles(mode === "staging");
   const alreadyPublishedToday = existingArticles.filter(
     (a) => a.batchId === laInfo.dateStr && a.status === (mode === "staging" ? "staging" : "published")
   );
@@ -227,6 +228,8 @@ export async function runDailyBatch(options = {}) {
     count: remainingNeeded,
     registry,
     year: laInfo.year,
+    mode,
+    existingArticles,
   });
 
   const targetDir = mode === "staging" ? PATHS.stagingDir : PATHS.articlesDir;
