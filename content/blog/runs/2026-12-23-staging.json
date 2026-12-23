@@ -1,0 +1,59 @@
+{
+  "runId": "2026-12-23-staging-1798060109097",
+  "batchDateLA": "2026-12-23",
+  "dayOfWeekLA": "Wednesday",
+  "startedAt": "2026-12-23T21:08:29.054Z",
+  "completedAt": "2026-12-23T21:09:28.075Z",
+  "mode": "staging",
+  "status": "completed",
+  "targetCount": 1,
+  "publishedCount": 1,
+  "heldForReviewCount": 0,
+  "failedCount": 0,
+  "articles": [
+    {
+      "slug": "medicare-advantage-part-c-explained-networks-out-of-pocket-caps-and-annual",
+      "title": "Medicare Advantage (Part C) Explained: Networks, Out-of-Pocket Caps, and Annual Plan Changes",
+      "category": "medicare-advantage",
+      "status": "staging",
+      "qualityScore": 98,
+      "wordCount": 1492,
+      "url": "https://ultraproone.com/blog/medicare-advantage-part-c-explained-networks-out-of-pocket-caps-and-annual"
+    }
+  ],
+  "sitemapUpdated": true,
+  "publishedUrls": [
+    "https://ultraproone.com/blog/medicare-advantage-part-c-explained-networks-out-of-pocket-caps-and-annual"
+  ],
+  "notes": [],
+  "tokenUsage": {
+    "calls": 3,
+    "promptTokens": 5455,
+    "outputTokens": 6261,
+    "thoughtTokens": 0,
+    "totalTokens": 11716,
+    "byStage": {
+      "generate": {
+        "calls": 1,
+        "promptTokens": 919,
+        "outputTokens": 3235,
+        "thoughtTokens": 0,
+        "totalTokens": 4154
+      },
+      "fact-check": {
+        "calls": 1,
+        "promptTokens": 2236,
+        "outputTokens": 10,
+        "thoughtTokens": 0,
+        "totalTokens": 2246
+      },
+      "translate-ko": {
+        "calls": 1,
+        "promptTokens": 2300,
+        "outputTokens": 3016,
+        "thoughtTokens": 0,
+        "totalTokens": 5316
+      }
+    }
+  }
+}
