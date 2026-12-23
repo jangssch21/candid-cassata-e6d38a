@@ -1,7 +1,9 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-23T01:17:24.342Z",
-  "publishedSlugs": [],
+  "updatedAt": "2026-12-23T20:20:56.472Z",
+  "publishedSlugs": [
+    "turning-65-and-enrolling-in-medicare-initial-enrollment-rules-deadlines-and"
+  ],
   "stagingSlugs": [
     "turning-65-and-enrolling-in-medicare-initial-enrollment-rules-deadlines-and",
     "how-aca-marketplace-subsidies-and-cost-sharing-reductions-lower-your-monthl",
@@ -9,7 +11,13 @@
     "small-business-health-insurance-guide-eligibility-tax-advantages-and-group",
     "health-insurance-after-changing-or-leaving-a-job-comparing-cobra-marketplac"
   ],
-  "publishedTitles": [],
-  "categoryLastUsed": {},
-  "completedBatchDates": []
+  "publishedTitles": [
+    "Turning 65 and Enrolling in Medicare: Initial Enrollment Rules, Deadlines, and Penalty Prevention"
+  ],
+  "categoryLastUsed": {
+    "medicare": "2026-12-23T20:20:56.472Z"
+  },
+  "completedBatchDates": [
+    "2026-12-23"
+  ]
 }

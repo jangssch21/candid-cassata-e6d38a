@@ -1,5 +1,14 @@
 {
-  "updatedAt": "2026-12-23T01:17:24.346Z",
-  "totalPublished": 0,
-  "articles": []
+  "updatedAt": "2026-12-23T20:20:56.473Z",
+  "totalPublished": 1,
+  "articles": [
+    {
+      "slug": "turning-65-and-enrolling-in-medicare-initial-enrollment-rules-deadlines-and",
+      "title": "Turning 65 and Enrolling in Medicare: Initial Enrollment Rules, Deadlines, and Penalty Prevention",
+      "category": "medicare",
+      "publishedAt": "2026-12-23T20:20:56.472Z",
+      "updatedAt": "2026-12-23T20:20:56.472Z",
+      "qualityScore": 98
+    }
+  ]
 }
