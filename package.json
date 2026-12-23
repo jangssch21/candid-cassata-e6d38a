@@ -1,0 +1,37 @@
+{
+  "name": "ultra-pro-one-insurance",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "blog:publish": "node scripts/blog/publish-daily-batch.mjs",
+    "blog:staging": "node scripts/blog/publish-daily-batch.mjs --staging",
+    "blog:promote-staging": "node scripts/blog/publish-daily-batch.mjs --promote-staging",
+    "blog:sitemap": "node scripts/blog/sitemap-generator.mjs",
+    "blog:refresh-audit": "node scripts/blog/refresh-audit.mjs",
+    "blog:analytics-sync": "node scripts/blog/analytics-sync.mjs",
+    "blog:test": "node scripts/blog/test-pipeline.mjs"
+  },
+  "dependencies": {
+    "@types/nodemailer": "^8.0.2",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.16.0",
+    "next": "^15.1.0",
+    "nodemailer": "^10.3.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwind-merge": "^2.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.2"
+  }
+}

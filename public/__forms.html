@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Form definitions</title>
+  </head>
+  <body>
+    <!-- Netlify reads these at deploy time to register the forms that the site's JavaScript submits.
+         Field names must match what the pages send. -->
+    <form name="consultation" method="POST" data-netlify="true" hidden>
+      <input type="hidden" name="form-name" value="consultation" />
+      <input type="hidden" name="subject" value="New free consultation request (%{submissionId})" />
+      <input type="text" name="name" />
+      <input type="tel" name="phone" />
+      <input type="email" name="email" />
+      <input type="text" name="service" />
+      <input type="text" name="preferredTime" />
+      <textarea name="notes"></textarea>
+    </form>
+    <form name="quote-request" method="POST" data-netlify="true" hidden>
+      <input type="hidden" name="form-name" value="quote-request" />
+      <input type="hidden" name="subject" value="New quote request (%{submissionId})" />
+      <input type="text" name="name" />
+      <input type="tel" name="phone" />
+      <input type="email" name="email" />
+      <input type="text" name="service" />
+      <input type="text" name="zipCode" />
+      <input type="text" name="priority" />
+    </form>
+    <form name="contact" method="POST" data-netlify="true" hidden>
+      <input type="hidden" name="form-name" value="contact" />
+      <input type="hidden" name="subject" value="New contact page inquiry (%{submissionId})" />
+      <input type="text" name="name" />
+      <input type="tel" name="phone" />
+      <input type="email" name="email" />
+      <input type="text" name="service" />
+      <textarea name="notes"></textarea>
+    </form>
+  </body>
+</html>

@@ -1,0 +1,159 @@
+name: Daily Medical Insurance Blog (Mon-Fri 6 AM PT)
+
+# ONE unified weekday publishing automation:
+# - Publishes 5 unique, fact-checked articles together in ONE daily batch
+# - Monday through Friday at 6:00 AM America/Los_Angeles (handles both PST=14:00 UTC and PDT=13:00 UTC via --enforce-window)
+# - Saturday and Sunday are strictly excluded (cron days 1-5 + runtime LA weekday guard)
+
+on:
+  schedule:
+    # 6:00 AM PDT (UTC-7, Mar-Nov) and 6:00 AM PST (UTC-8, Nov-Mar), Monday-Friday ONLY.
+    # The script's --enforce-window & idempotency guards ensure exactly ONE run fires at 6:00 AM America/Los_Angeles.
+    - cron: "0 13 * * 1-5"
+    - cron: "0 14 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Execution mode (staging writes to staging folder; production publishes live)"
+        required: true
+        default: "staging"
+        type: choice
+        options:
+          - staging
+          - production
+      run_refresh_audit:
+        description: "Also run automated content refresh & broken-link audit"
+        required: false
+        default: true
+        type: boolean
+
+concurrency:
+  group: daily-medical-insurance-blog-batch
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  weekday-batch-publish:
+    name: Weekday 5-Article Batch Publish (Mon-Fri 6 AM PT)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Verify Weekday & 6 AM America/Los_Angeles Window
+        id: schedule_gate
+        run: |
+          node -e '
+            const now = new Date();
+            const parts = Object.fromEntries(
+              new Intl.DateTimeFormat("en-US", {
+                timeZone: "America/Los_Angeles",
+                weekday: "long",
+                hour: "2-digit",
+                hourCycle: "h23",
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+              }).formatToParts(now).map((p) => [p.type, p.value])
+            );
+            const isWeekend = parts.weekday === "Saturday" || parts.weekday === "Sunday";
+            const isManual = "${{ github.event_name }}" === "workflow_dispatch";
+            const hour = Number(parts.hour);
+            const shouldRun = isManual ? !isWeekend : (!isWeekend && hour === 6);
+            console.log(`LA Time: ${parts.year}-${parts.month}-${parts.day} ${parts.weekday} ${parts.hour}:00 | shouldRun=${shouldRun}`);
+            require("fs").appendFileSync(process.env.GITHUB_OUTPUT, `should_run=${shouldRun}\n`);
+            require("fs").appendFileSync(process.env.GITHUB_OUTPUT, `la_date=${parts.year}-${parts.month}-${parts.day}\n`);
+            require("fs").appendFileSync(process.env.GITHUB_OUTPUT, `la_weekday=${parts.weekday}\n`);
+          '
+
+      - name: Checkout repository
+        if: steps.schedule_gate.outputs.should_run == 'true'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 22
+        if: steps.schedule_gate.outputs.should_run == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        if: steps.schedule_gate.outputs.should_run == 'true'
+        run: npm ci
+
+      - name: Sync GA4 & Google Search Console Telemetry (if configured)
+        if: steps.schedule_gate.outputs.should_run == 'true'
+        env:
+          NEXT_PUBLIC_GA_MEASUREMENT_ID: ${{ secrets.NEXT_PUBLIC_GA_MEASUREMENT_ID }}
+          NEXT_PUBLIC_GSC_VERIFICATION: ${{ secrets.NEXT_PUBLIC_GSC_VERIFICATION }}
+          GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
+          GSC_SITE_URL: ${{ secrets.GSC_SITE_URL }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+        run: node scripts/blog/analytics-sync.mjs
+
+      - name: Research, Generate, Fact-Check, Score & Publish 5-Article Batch
+        if: steps.schedule_gate.outputs.should_run == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_MODEL: ${{ secrets.ANTHROPIC_MODEL }}
+          NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          NOTIFICATION_WEBHOOK_URL: ${{ secrets.NOTIFICATION_WEBHOOK_URL }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.mode }}" = "staging" ]; then
+            node scripts/blog/publish-daily-batch.mjs --staging
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            node scripts/blog/publish-daily-batch.mjs
+          else
+            node scripts/blog/publish-daily-batch.mjs --enforce-window
+          fi
+
+      - name: Weekly Content Refresh & Broken-Link Audit (Mondays or Manual)
+        if: steps.schedule_gate.outputs.should_run == 'true' && (steps.schedule_gate.outputs.la_weekday == 'Monday' || inputs.run_refresh_audit == true)
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          NOTIFICATION_WEBHOOK_URL: ${{ secrets.NOTIFICATION_WEBHOOK_URL }}
+        run: node scripts/blog/refresh-audit.mjs --notify
+
+      - name: Verify Production Next.js Build Before Publishing Commit
+        if: steps.schedule_gate.outputs.should_run == 'true'
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
+          NEXT_PUBLIC_GA_MEASUREMENT_ID: ${{ secrets.NEXT_PUBLIC_GA_MEASUREMENT_ID }}
+          NEXT_PUBLIC_GSC_VERIFICATION: ${{ secrets.NEXT_PUBLIC_GSC_VERIFICATION }}
+        run: npm run build
+
+      - name: Commit Batch & Trigger Netlify Deploy
+        if: steps.schedule_gate.outputs.should_run == 'true'
+        run: |
+          git config user.name "Ultra Pro One Blog Bot"
+          git config user.email "automation@ultraproone.com"
+          git add content/blog public/blog-images public/sitemap.xml public/robots.txt public/rss.xml
+          if git diff --cached --quiet; then
+            echo "No new blog changes to commit."
+          else
+            git commit -m "chore(blog): publish weekday batch (${{ steps.schedule_gate.outputs.la_date }})"
+            git push
+          fi
+
+      - name: Optional Netlify Build Hook Trigger
+        if: steps.schedule_gate.outputs.should_run == 'true' && env.NETLIFY_BUILD_HOOK_URL != ''
+        env:
+          NETLIFY_BUILD_HOOK_URL: ${{ secrets.NETLIFY_BUILD_HOOK_URL }}
+        run: curl -sS -X POST -d '{}' "$NETLIFY_BUILD_HOOK_URL"

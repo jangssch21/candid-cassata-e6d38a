@@ -1,0 +1,69 @@
+{
+  "runId": "2026-12-22-staging-1797988644315",
+  "batchDateLA": "2026-12-22",
+  "dayOfWeekLA": "Tuesday",
+  "startedAt": "2026-12-23T01:17:24.315Z",
+  "completedAt": "2026-12-23T01:17:24.346Z",
+  "mode": "staging",
+  "status": "completed",
+  "targetCount": 5,
+  "publishedCount": 5,
+  "heldForReviewCount": 0,
+  "failedCount": 0,
+  "articles": [
+    {
+      "slug": "turning-65-and-enrolling-in-medicare-initial-enrollment-rules-deadlines-and",
+      "title": "Turning 65 and Enrolling in Medicare: Initial Enrollment Rules, Deadlines, and Penalty Prevention",
+      "category": "medicare",
+      "status": "staging",
+      "qualityScore": 100,
+      "wordCount": 2124,
+      "url": "https://ultraproone.com/blog/turning-65-and-enrolling-in-medicare-initial-enrollment-rules-deadlines-and"
+    },
+    {
+      "slug": "how-aca-marketplace-subsidies-and-cost-sharing-reductions-lower-your-monthl",
+      "title": "How ACA Marketplace Subsidies and Cost-Sharing Reductions Lower Your Monthly Health Insurance Costs",
+      "category": "marketplace-health-insurance",
+      "status": "staging",
+      "qualityScore": 100,
+      "wordCount": 1622,
+      "url": "https://ultraproone.com/blog/how-aca-marketplace-subsidies-and-cost-sharing-reductions-lower-your-monthl"
+    },
+    {
+      "slug": "health-insurance-deductibles-explained-embedded-vs-aggregate-rules-and-what",
+      "title": "Health Insurance Deductibles Explained: Embedded vs. Aggregate Rules and What Counts Toward Your Limit",
+      "category": "health-insurance-deductibles",
+      "status": "staging",
+      "qualityScore": 99,
+      "wordCount": 1635,
+      "url": "https://ultraproone.com/blog/health-insurance-deductibles-explained-embedded-vs-aggregate-rules-and-what"
+    },
+    {
+      "slug": "small-business-health-insurance-guide-eligibility-tax-advantages-and-group",
+      "title": "Small Business Health Insurance Guide: Eligibility, Tax Advantages, and Group Plan Design for 1–100 Employees",
+      "category": "small-business-health-insurance",
+      "status": "staging",
+      "qualityScore": 99,
+      "wordCount": 1548,
+      "url": "https://ultraproone.com/blog/small-business-health-insurance-guide-eligibility-tax-advantages-and-group"
+    },
+    {
+      "slug": "health-insurance-after-changing-or-leaving-a-job-comparing-cobra-marketplac",
+      "title": "Health Insurance After Changing or Leaving a Job: Comparing COBRA, Marketplace SEP, and Spousal Plans",
+      "category": "health-insurance-after-changing-jobs",
+      "status": "staging",
+      "qualityScore": 99,
+      "wordCount": 1744,
+      "url": "https://ultraproone.com/blog/health-insurance-after-changing-or-leaving-a-job-comparing-cobra-marketplac"
+    }
+  ],
+  "sitemapUpdated": true,
+  "publishedUrls": [
+    "https://ultraproone.com/blog/turning-65-and-enrolling-in-medicare-initial-enrollment-rules-deadlines-and",
+    "https://ultraproone.com/blog/how-aca-marketplace-subsidies-and-cost-sharing-reductions-lower-your-monthl",
+    "https://ultraproone.com/blog/health-insurance-deductibles-explained-embedded-vs-aggregate-rules-and-what",
+    "https://ultraproone.com/blog/small-business-health-insurance-guide-eligibility-tax-advantages-and-group",
+    "https://ultraproone.com/blog/health-insurance-after-changing-or-leaving-a-job-comparing-cobra-marketplac"
+  ],
+  "notes": []
+}

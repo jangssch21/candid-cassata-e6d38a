@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /blog/analytics
+Disallow: /__forms.html
+
+Sitemap: https://ultraproone.com/sitemap.xml

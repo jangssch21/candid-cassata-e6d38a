@@ -1,0 +1,21 @@
+{
+  "generatedAt": "2026-12-23T01:17:24.359Z",
+  "ga4Configured": false,
+  "gscConfigured": false,
+  "totalCategories": 34,
+  "ga4": {
+    "status": "not_configured",
+    "lastSyncedAt": null,
+    "organicSessions30d": null,
+    "leadConversions30d": null,
+    "topArticles": []
+  },
+  "gsc": {
+    "status": "not_configured",
+    "lastSyncedAt": null,
+    "organicImpressions30d": null,
+    "organicClicks30d": null,
+    "indexedArticlesCount": null,
+    "topQueries": []
+  }
+}

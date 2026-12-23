@@ -1,0 +1,70 @@
+{
+  "auditedAt": "2026-12-23T01:17:24.358Z",
+  "batchDateLA": "2026-12-22",
+  "totalArticlesAudited": 5,
+  "articlesNeedingUpdate": 0,
+  "brokenLinksFound": 0,
+  "preserveOriginalUrlsPolicy": true,
+  "items": [
+    {
+      "slug": "health-insurance-after-changing-or-leaving-a-job-comparing-cobra-marketplac",
+      "title": "Health Insurance After Changing or Leaving a Job: Comparing COBRA, Marketplace SEP, and Spousal Plans",
+      "url": "https://ultraproone.com/blog/health-insurance-after-changing-or-leaving-a-job-comparing-cobra-marketplac",
+      "publishedAt": "2026-12-23T01:17:24.339Z",
+      "updatedAt": "2026-12-23T01:17:24.339Z",
+      "applicableYear": 2026,
+      "needsUpdate": false,
+      "priority": "low",
+      "reasons": [],
+      "brokenLinks": []
+    },
+    {
+      "slug": "health-insurance-deductibles-explained-embedded-vs-aggregate-rules-and-what",
+      "title": "Health Insurance Deductibles Explained: Embedded vs. Aggregate Rules and What Counts Toward Your Limit",
+      "url": "https://ultraproone.com/blog/health-insurance-deductibles-explained-embedded-vs-aggregate-rules-and-what",
+      "publishedAt": "2026-12-23T01:17:24.339Z",
+      "updatedAt": "2026-12-23T01:17:24.339Z",
+      "applicableYear": 2026,
+      "needsUpdate": false,
+      "priority": "low",
+      "reasons": [],
+      "brokenLinks": []
+    },
+    {
+      "slug": "how-aca-marketplace-subsidies-and-cost-sharing-reductions-lower-your-monthl",
+      "title": "How ACA Marketplace Subsidies and Cost-Sharing Reductions Lower Your Monthly Health Insurance Costs",
+      "url": "https://ultraproone.com/blog/how-aca-marketplace-subsidies-and-cost-sharing-reductions-lower-your-monthl",
+      "publishedAt": "2026-12-23T01:17:24.339Z",
+      "updatedAt": "2026-12-23T01:17:24.339Z",
+      "applicableYear": 2026,
+      "needsUpdate": false,
+      "priority": "low",
+      "reasons": [],
+      "brokenLinks": []
+    },
+    {
+      "slug": "small-business-health-insurance-guide-eligibility-tax-advantages-and-group",
+      "title": "Small Business Health Insurance Guide: Eligibility, Tax Advantages, and Group Plan Design for 1–100 Employees",
+      "url": "https://ultraproone.com/blog/small-business-health-insurance-guide-eligibility-tax-advantages-and-group",
+      "publishedAt": "2026-12-23T01:17:24.339Z",
+      "updatedAt": "2026-12-23T01:17:24.339Z",
+      "applicableYear": 2026,
+      "needsUpdate": false,
+      "priority": "low",
+      "reasons": [],
+      "brokenLinks": []
+    },
+    {
+      "slug": "turning-65-and-enrolling-in-medicare-initial-enrollment-rules-deadlines-and",
+      "title": "Turning 65 and Enrolling in Medicare: Initial Enrollment Rules, Deadlines, and Penalty Prevention",
+      "url": "https://ultraproone.com/blog/turning-65-and-enrolling-in-medicare-initial-enrollment-rules-deadlines-and",
+      "publishedAt": "2026-12-23T01:17:24.339Z",
+      "updatedAt": "2026-12-23T01:17:24.339Z",
+      "applicableYear": 2026,
+      "needsUpdate": false,
+      "priority": "low",
+      "reasons": [],
+      "brokenLinks": []
+    }
+  ]
+}
