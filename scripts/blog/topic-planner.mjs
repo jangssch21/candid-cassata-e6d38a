@@ -383,8 +383,8 @@ export function titleSimilarity(a, b) {
 }
 
 /**
- * Selects exactly BATCH_SIZE (5) completely distinct topics across 5 different categories
- * and varied search intents, preventing duplicates against all existing articles.
+ * Selects BATCH_SIZE (default 1) completely distinct topic(s) per weekday,
+ * rotating across all 34 categories and preventing duplicates against all existing articles.
  */
 export function selectDailyTopics({ count = BATCH_SIZE, registry = loadRegistry(), year = new Date().getFullYear() } = {}) {
   const existingSlugs = new Set([...(registry.publishedSlugs || []), ...(registry.stagingSlugs || [])]);

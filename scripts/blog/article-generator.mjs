@@ -142,32 +142,51 @@ function parseJsonResponse(rawText) {
 
 async function callGemini(prompt) {
   const apiKey = process.env.GEMINI_API_KEY;
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
-    apiKey
-  )}`;
+  const candidateModels = [
+    process.env.GEMINI_MODEL || "gemini-2.5-flash",
+    "gemini-2.0-flash",
+    "gemini-2.5-pro",
+  ].filter((m, idx, arr) => m && arr.indexOf(m) === idx);
 
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [{ role: "user", parts: [{ text: prompt }] }],
-      generationConfig: {
-        temperature: 0.35,
-        responseMimeType: "application/json",
-      },
-    }),
-  });
+  let lastError = null;
+  for (const model of candidateModels) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
+      apiKey
+    )}`;
 
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`Gemini API error (${res.status}): ${errText.slice(0, 280)}`);
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: 0.35,
+          maxOutputTokens: 16384,
+          responseMimeType: "application/json",
+        },
+      }),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      lastError = new Error(`Gemini API (${model}) error (${res.status}): ${errText.slice(0, 280)}`);
+      // Retry next fallback model on 404/429/503
+      if ([404, 429, 500, 503].includes(res.status)) {
+        console.warn(`[gemini] ${lastError.message} — trying fallback model`);
+        continue;
+      }
+      throw lastError;
+    }
+
+    const data = await res.json();
+    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!text) {
+      lastError = new Error(`Gemini API (${model}) returned empty content`);
+      continue;
+    }
+    return parseJsonResponse(text);
   }
-
-  const data = await res.json();
-  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!text) throw new Error("Gemini API returned empty content");
-  return parseJsonResponse(text);
+  throw lastError || new Error("All Gemini models failed");
 }
 
 async function callOpenAI(prompt) {

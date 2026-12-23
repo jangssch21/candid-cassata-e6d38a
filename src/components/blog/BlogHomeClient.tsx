@@ -205,7 +205,7 @@ export default function BlogHomeClient({
                   Daily Medical Insurance Guides Launching Soon
                 </h2>
                 <p className="text-slate-600 text-sm sm:text-base mt-3 leading-relaxed">
-                  Our automated weekday publishing schedule (Monday through Friday at 6:00 AM PT) delivers five fact-checked health insurance guides each weekday. Have an urgent question about Medicare, Covered California, or Group Health?
+                  Our automated weekday publishing schedule (Monday through Friday at 6:00 AM PT) delivers a new fact-checked health insurance guide every weekday. Have an urgent question about Medicare, Covered California, or Group Health?
                 </p>
                 <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                   <button

@@ -74,7 +74,7 @@ export default function BlogAnalyticsPage() {
               {snapshot.publishing.publishedThisWeek}
             </div>
             <div className="text-xs text-slate-500 mt-1">
-              Target: 25 / week (5 per weekday)
+              Target: 5 / week (1 per weekday)
             </div>
           </div>
 

@@ -163,7 +163,7 @@ export async function runDailyBatch(options = {}) {
     report.status = "skipped_already_published";
     report.completedAt = new Date().toISOString();
     report.notes.push(
-      `DST window guard: Current America/Los_Angeles hour is ${laInfo.hour}:00 (expected 06:00). Exiting cleanly without generating.`
+      `DST window guard: Current America/Los_Angeles hour is ${laInfo.hour}:00 (before 06:00 AM PT). Exiting cleanly without generating.`
     );
     console.log(`[daily-batch] ${report.notes[0]}`);
     return report;
@@ -222,7 +222,7 @@ export async function runDailyBatch(options = {}) {
     `[daily-batch] Starting ${mode} batch for ${laInfo.dateStr} (${laInfo.dayOfWeek}) — target: ${remainingNeeded} articles`
   );
 
-  // Plan 5 completely distinct topics
+  // Plan daily unique topic(s) (default: 1 article per weekday)
   const plannedTopics = selectDailyTopics({
     count: remainingNeeded,
     registry,
@@ -236,7 +236,7 @@ export async function runDailyBatch(options = {}) {
   const preparedArticles = [];
   const batchSiblings = [...alreadyPublishedToday];
 
-  // Phase A: Research, Generate, Fact-Check, Create Image, and Validate all 5 articles BEFORE publishing the batch
+  // Phase A: Research, Generate, Fact-Check, Create Image, and Validate before publishing
   for (let idx = 0; idx < plannedTopics.length; idx++) {
     const topicPlan = plannedTopics[idx];
     const catInfo = CATEGORY_BY_SLUG[topicPlan.category] || {

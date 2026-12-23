@@ -28,7 +28,7 @@ export const SITE_URL = (
 ).replace(/\/+$/, "");
 
 export const TIMEZONE = "America/Los_Angeles";
-export const BATCH_SIZE = 5;
+export const BATCH_SIZE = 1;
 export const MIN_QUALITY_SCORE = 90;
 
 export const MANDATORY_DISCLAIMER =
@@ -155,7 +155,7 @@ export function getLosAngelesDateInfo(dateInput = new Date()) {
     minute,
     isWeekend,
     isWeekday,
-    isScheduledWindow: isWeekday && hour === 6,
+    isScheduledWindow: isWeekday && hour >= 6,
     timezone: TIMEZONE,
   };
 }

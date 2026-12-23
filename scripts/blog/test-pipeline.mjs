@@ -18,23 +18,25 @@ async function runTests() {
 
   // 1. Weekday Schedule & Weekend Exclusion Verification (America/Los_Angeles)
   const monPst = getLosAngelesDateInfo(new Date("2026-12-21T14:00:00Z")); // Mon 6:00 AM PST
+  const monDelayedPst = getLosAngelesDateInfo(new Date("2026-12-21T15:15:00Z")); // Mon 7:15 AM PST (delayed cron)
   const friPdt = getLosAngelesDateInfo(new Date("2026-07-10T13:00:00Z")); // Fri 6:00 AM PDT
   const satPst = getLosAngelesDateInfo(new Date("2026-12-26T14:00:00Z")); // Sat 6:00 AM PST
   const sunPst = getLosAngelesDateInfo(new Date("2026-12-27T14:00:00Z")); // Sun 6:00 AM PST
-  const monWrongHour = getLosAngelesDateInfo(new Date("2026-12-21T13:00:00Z")); // Mon 5:00 AM PST
+  const monTooEarly = getLosAngelesDateInfo(new Date("2026-12-21T13:00:00Z")); // Mon 5:00 AM PST
 
   assert.strictEqual(monPst.isWeekday, true);
   assert.strictEqual(monPst.isScheduledWindow, true);
+  assert.strictEqual(monDelayedPst.isScheduledWindow, true);
   assert.strictEqual(friPdt.isWeekday, true);
   assert.strictEqual(friPdt.isScheduledWindow, true);
   assert.strictEqual(satPst.isWeekend, true);
   assert.strictEqual(satPst.isScheduledWindow, false);
   assert.strictEqual(sunPst.isWeekend, true);
   assert.strictEqual(sunPst.isScheduledWindow, false);
-  assert.strictEqual(monWrongHour.isScheduledWindow, false);
+  assert.strictEqual(monTooEarly.isScheduledWindow, false);
   pass(
     "Weekday Schedule & DST Window Guard",
-    "Mon 6 AM PST & Fri 6 AM PDT allowed; Sat/Sun & non-6AM DST hours strictly excluded"
+    "Mon 6 AM PST, delayed 7:15 AM PST & Fri 6 AM PDT allowed; 5 AM PST & Sat/Sun strictly excluded"
   );
 
   // 2. Runtime Weekend Execution Block Test (Saturday & Sunday)
@@ -59,7 +61,7 @@ async function runTests() {
     "Saturday (2026-12-26) & Sunday (2026-12-27) both aborted with skipped_weekend and 0 articles"
   );
 
-  // 3. Clean Staging Reset & Generate 5-Article Staging Batch
+  // 3. Clean Staging Reset & Generate 1-Article Weekday Staging Run
   if (fs.existsSync(PATHS.stagingDir)) {
     fs.rmSync(PATHS.stagingDir, { recursive: true, force: true });
   }
@@ -81,21 +83,18 @@ async function runTests() {
   });
 
   assert.strictEqual(batchReport.status, "completed");
-  assert.strictEqual(batchReport.publishedCount, 5);
+  assert.strictEqual(batchReport.publishedCount, 1);
   assert.strictEqual(batchReport.failedCount, 0);
   assert.strictEqual(batchReport.sitemapUpdated, true);
 
   const stagingFiles = fs
     .readdirSync(PATHS.stagingDir)
     .filter((f) => f.endsWith(".json"));
-  assert.strictEqual(stagingFiles.length, 5);
+  assert.strictEqual(stagingFiles.length, 1);
 
   const stagingArticles = stagingFiles.map((f) =>
     JSON.parse(fs.readFileSync(path.join(PATHS.stagingDir, f), "utf-8"))
   );
-
-  const uniqueCategories = new Set(stagingArticles.map((a) => a.category));
-  assert.strictEqual(uniqueCategories.size, 5, "All 5 articles must cover 5 distinct categories");
 
   for (const art of stagingArticles) {
     assert.strictEqual(art.status, "staging", "Staging articles must NOT be marked published publicly");
@@ -109,10 +108,8 @@ async function runTests() {
     assert.ok(fs.existsSync(imgPath), `Featured image must exist at ${imgPath}`);
   }
   pass(
-    "5-Article Staging Batch Quality & Uniqueness",
-    `5/5 staging articles passed >=90 QA (scores: ${stagingArticles
-      .map((a) => `${a.qualityAudit.totalScore}`)
-      .join(", ")}; words: ${stagingArticles.map((a) => a.wordCount).join(", ")})`
+    "Weekday 1-Article Staging Quality & Uniqueness",
+    `1/1 staging article passed >=90 QA (score: ${stagingArticles[0].qualityAudit.totalScore}; words: ${stagingArticles[0].wordCount})`
   );
 
   // 4. Verify Staging Isolation from Public Production Sitemap
@@ -170,13 +167,13 @@ async function runTests() {
     `Invalid draft properly rejected (score ${badAudit.totalScore}/100, ${badAudit.failureReasons.length} violations)`
   );
 
-  // 7. Content Refresh Audit Test (with staging articles)
+  // 7. Content Refresh Audit Test (with staging article)
   const refreshReport = await runContentRefreshAudit({
     includeStaging: true,
     checkLinks: false,
     notify: false,
   });
-  assert.strictEqual(refreshReport.totalArticlesAudited, 5);
+  assert.strictEqual(refreshReport.totalArticlesAudited, 1);
   assert.strictEqual(refreshReport.preserveOriginalUrlsPolicy, true);
   pass(
     "Automated Content Refresh Audit",
