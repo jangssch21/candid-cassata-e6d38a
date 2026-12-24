@@ -1,6 +1,7 @@
 "use client";
 
 import Script from "next/script";
+import { usePathname } from "next/navigation";
 
 declare global {
   interface Window {
@@ -18,9 +19,11 @@ export function trackBlogEvent(
 }
 
 export default function AnalyticsScripts() {
+  const pathname = usePathname();
   const gaMeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 
-  if (!gaMeasurementId) {
+  // Never load third-party analytics or tracking scripts on confidential application form routes
+  if (!gaMeasurementId || pathname?.startsWith("/forms")) {
     return null;
   }
 

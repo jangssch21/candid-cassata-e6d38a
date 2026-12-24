@@ -37,5 +37,15 @@
       <input type="text" name="service" />
       <textarea name="notes"></textarea>
     </form>
+    <!-- End-to-End Encrypted Health Insurance Applications: ONLY RSA-4096 + AES-256-GCM ciphertext is submitted -->
+    <form name="secure-application" method="POST" data-netlify="true" hidden>
+      <input type="hidden" name="form-name" value="secure-application" />
+      <input type="hidden" name="subject" value="[ENCRYPTED] Secure Application (%{submissionId})" />
+      <input type="text" name="ref" />
+      <input type="text" name="formType" />
+      <input type="text" name="submittedAt" />
+      <input type="text" name="kid" />
+      <textarea name="encryptedEnvelope"></textarea>
+    </form>
   </body>
 </html>

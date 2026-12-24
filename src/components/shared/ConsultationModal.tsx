@@ -183,7 +183,7 @@ export default function ConsultationModal({
                   required
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  placeholder="e.g. Michael"
+                  placeholder="e.g. John Doe"
                   className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-teal focus:border-transparent outline-none"
                 />
               </div>
@@ -198,7 +198,7 @@ export default function ConsultationModal({
                     required
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    placeholder="(714) 906-2013"
+                    placeholder="(555) 000-0000"
                     className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-teal focus:border-transparent outline-none"
                   />
                 </div>
@@ -211,7 +211,7 @@ export default function ConsultationModal({
                     required
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    placeholder="ssch2111@gmail.com"
+                    placeholder="john@example.com"
                     className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-teal focus:border-transparent outline-none"
                   />
                 </div>
@@ -243,8 +243,7 @@ export default function ConsultationModal({
                     className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-brand-teal focus:border-transparent outline-none cursor-pointer"
                   >
                     <option value="Morning (9 AM - 12 PM)">Morning (9 AM - 12 PM)</option>
-                    <option value="Afternoon (12 PM - 4 PM)">Afternoon (12 PM - 4 PM)</option>
-                    <option value="Evening (4 PM - 7 PM)">Evening (4 PM - 7 PM)</option>
+                    <option value="Afternoon (12 PM - 5 PM)">Afternoon (12 PM - 5 PM)</option>
                     <option value="Anytime during business hours">Anytime during business hours</option>
                   </select>
                 </div>

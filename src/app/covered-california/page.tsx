@@ -14,6 +14,8 @@ import {
   DollarSign,
   Users,
   ShieldCheck,
+  Lock,
+  ExternalLink,
 } from "lucide-react";
 import { AGENCY_CONFIG } from "@/lib/data";
 
@@ -47,6 +49,16 @@ export default function CoveredCaliforniaPage() {
                   <DollarSign className="w-4 h-4" />
                   Calculate My Covered CA Subsidy
                 </button>
+                <a
+                  href="/forms/ifp-application"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-6 py-3.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm shadow-md border border-teal-400/40 transition flex items-center gap-2"
+                >
+                  <Lock className="w-4 h-4" />
+                  IFP Application Form
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
                 <a
                   href={`tel:${AGENCY_CONFIG.rawPhone}`}
                   className="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/20 transition flex items-center gap-2"

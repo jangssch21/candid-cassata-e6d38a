@@ -16,6 +16,8 @@ import {
   AlertCircle,
   Pill,
   Hospital,
+  Lock,
+  ExternalLink,
 } from "lucide-react";
 import { AGENCY_CONFIG } from "@/lib/data";
 
@@ -49,6 +51,16 @@ export default function MedicarePage() {
                   <Calendar className="w-4 h-4" />
                   Schedule Free Medicare Consultation
                 </button>
+                <a
+                  href="/forms/medicare-application"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm shadow-md border border-blue-400/40 transition flex items-center gap-2"
+                >
+                  <Lock className="w-4 h-4" />
+                  Medicare Application Form
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
                 <a
                   href={`tel:${AGENCY_CONFIG.rawPhone}`}
                   className="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/20 transition flex items-center gap-2"

@@ -197,7 +197,7 @@ export default function ContactPage() {
                           required
                           value={formData.name}
                           onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                          placeholder="e.g. Maria Gonzalez"
+                          placeholder="e.g. John Doe"
                           className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-teal outline-none"
                         />
                       </div>
@@ -227,7 +227,7 @@ export default function ContactPage() {
                           required
                           value={formData.email}
                           onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                          placeholder="maria@example.com"
+                          placeholder="john@example.com"
                           className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-teal outline-none"
                         />
                       </div>

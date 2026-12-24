@@ -14,7 +14,10 @@
     "blog:refresh-audit": "node scripts/blog/refresh-audit.mjs",
     "blog:analytics-sync": "node scripts/blog/analytics-sync.mjs",
     "blog:translate": "node scripts/blog/translate-articles.mjs",
-    "blog:test": "node scripts/blog/test-pipeline.mjs"
+    "blog:test": "node scripts/blog/test-pipeline.mjs",
+    "security:keygen": "node scripts/security/generate-keys.mjs",
+    "security:decrypt": "node scripts/security/decrypt-application.mjs",
+    "security:test": "node scripts/security/test-encryption.mjs"
   },
   "dependencies": {
     "@types/nodemailer": "^8.0.2",

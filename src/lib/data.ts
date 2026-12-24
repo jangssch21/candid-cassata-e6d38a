@@ -19,7 +19,7 @@ export const AGENCY_CONFIG = {
   licenseNumber: "CDI #6020496",
   state: "California",
   serviceArea: "All 58 California Counties",
-  officeHours: "Monday - Friday: 8:30 AM - 6:00 PM PST | Saturday by Appointment",
+  officeHours: "Monday - Friday: 9:00 AM - 5:00 PM PST",
   languages: ["English", "한국어"],
 };
 

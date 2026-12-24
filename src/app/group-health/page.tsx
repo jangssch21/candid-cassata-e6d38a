@@ -14,6 +14,8 @@ import {
   Percent,
   Laptop,
   Users2,
+  Lock,
+  ExternalLink,
 } from "lucide-react";
 import { AGENCY_CONFIG } from "@/lib/data";
 
@@ -47,6 +49,16 @@ export default function GroupHealthPage() {
                   <TrendingUp className="w-4 h-4" />
                   Request Custom Employer Proposal
                 </button>
+                <a
+                  href="/forms/group-health-application"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-6 py-3.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-sm shadow-md border border-purple-400/40 transition flex items-center gap-2"
+                >
+                  <Lock className="w-4 h-4" />
+                  Group Health Insurance Form
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
                 <a
                   href={`tel:${AGENCY_CONFIG.rawPhone}`}
                   className="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/20 transition flex items-center gap-2"

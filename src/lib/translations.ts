@@ -4,7 +4,7 @@ export const TRANSLATIONS = {
   en: {
     // Top Bar
     licenseNotice: "California Licensed Insurance Broker (CDI #6020496)",
-    officeHours: "Mon - Fri: 8:30 AM - 6:00 PM PST | Sat by Appt",
+    officeHours: "Mon - Fri: 9:00 AM - 5:00 PM PST",
     languagesLabel: "Languages:",
     callDirect: "Call Direct:",
 
@@ -20,7 +20,7 @@ export const TRANSLATIONS = {
 
     // Hero
     heroTag: "Independent California Health Insurance Brokerage • Certified Guidance",
-    heroTitlePrefix: "California Health Insurance, ",
+    heroTitlePrefix: "California Health Insurance",
     heroTitleHighlight: "Demystified & 100% Free",
     heroDesc:
       "Welcome to Ultra Pro One Insurance Solutions. We provide expert, zero-cost consulting for California seniors, families, and businesses across Medicare, Covered California, and Group Health Plans.",
@@ -69,6 +69,7 @@ export const TRANSLATIONS = {
     pillar1Check3: "Part D Drug Formulary Optimization: Check exact medication copays to avoid expensive surprises.",
     pillar1Check4: "Turning 65 Initial Enrollment (IEP): Avoid lifetime late enrollment penalties with step-by-step guidance.",
     pillar1Btn: "Compare Medicare Plans",
+    pillar1FormBtn: "Medicare Application Form",
 
     pillar2Badge: "Individuals & Families",
     pillar2Title: "Covered California (ACA)",
@@ -78,6 +79,7 @@ export const TRANSLATIONS = {
     pillar2Check3: "Special Enrollment Periods (SEP): Coverage outside open enrollment after moves, job changes, marriage.",
     pillar2Check4: "Medi-Cal Transition Assistance: Smooth transitions between Medi-Cal and Covered CA plans.",
     pillar2Btn: "Calculate Subsidy Savings",
+    pillar2FormBtn: "IFP Application Form",
 
     pillar3Badge: "California Employers (1-100 Staff)",
     pillar3Title: "Group Health & Employee Benefits",
@@ -87,6 +89,7 @@ export const TRANSLATIONS = {
     pillar3Check3: "Small Business Health Tax Credit: Up to 50% premium credit for qualifying small employers.",
     pillar3Check4: "Digital Onboarding & HR Support: Paperless online employee enrollment and renewal advocacy.",
     pillar3Btn: "Request Small Group Proposal",
+    pillar3FormBtn: "Group Health Insurance Form",
 
     // Quote Wizard
     wizardTag: "Instant California Quote & Plan Matcher",
@@ -144,7 +147,7 @@ export const TRANSLATIONS = {
   ko: {
     // Top Bar
     licenseNotice: "캘리포니아 주정부 공인 건강보험 브로커 (CDI #6020496)",
-    officeHours: "월 - 금: 오전 8:30 - 오후 6:00 PST | 토요일 예약 상담",
+    officeHours: "월 - 금: 오전 9:00 - 오후 5:00 PST",
     languagesLabel: "언어 선택:",
     callDirect: "직통 상담 전화:",
 
@@ -209,6 +212,7 @@ export const TRANSLATIONS = {
     pillar1Check3: "파트 D 처방약 최적화: 드시는 약의 처방집(Formulary)을 분석하여 본인 부담 코페이를 최소화.",
     pillar1Check4: "65세 최초 등록 기간 (IEP): 평생 부과되는 벌금을 방지할 수 있도록 시기별 정확한 가이드 제공.",
     pillar1Btn: "메디케어 플랜 비교 상담",
+    pillar1FormBtn: "메디케어 신청서 (Medicare Application Form)",
 
     pillar2Badge: "개인 & 가족 & 자영업자",
     pillar2Title: "커버드 캘리포니아 (Covered CA)",
@@ -218,6 +222,7 @@ export const TRANSLATIONS = {
     pillar2Check3: "특별 가입 기간 (SEP): 이사, 이직, 결혼, 출산 등 인생의 변화 시 연중 언제든 즉시 가입.",
     pillar2Check4: "메디칼(Medi-Cal) 전환 지원: 소득 변동에 따른 메디칼과 커버드 CA 간의 원활한 플랜 이전.",
     pillar2Btn: "정부 보조금 혜택 계산하기",
+    pillar2FormBtn: "개인/가족 신청서 (IFP Application Form)",
 
     pillar3Badge: "캘리포니아 비즈니스 (1-100인)",
     pillar3Title: "그룹 건강보험 & 기업 복지 (Group Health)",
@@ -227,6 +232,7 @@ export const TRANSLATIONS = {
     pillar3Check3: "소기업 세금 크레딧 지원: 자격 요건 충족 시 납부한 보험료의 최대 50%까지 세액 공제.",
     pillar3Check4: "간편한 디지털 HR 포털: 신규 입사자 온라인 가입 및 연례 갱신, 청구 업무 전담 대행.",
     pillar3Btn: "소규모 기업 단체보험 제안서 요청",
+    pillar3FormBtn: "그룹 건강보험 신청서 (Group Health Insurance Form)",
 
     // Quote Wizard
     wizardTag: "캘리포니아 실시간 플랜 매칭",

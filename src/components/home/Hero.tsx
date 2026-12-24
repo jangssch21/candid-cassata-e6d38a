@@ -40,9 +40,9 @@ export default function Hero({ onOpenConsultation, lang = "en" }: HeroProps) {
             </div>
 
             {/* Headline */}
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight">
-              {t.heroTitlePrefix}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-teal-300 via-sky-300 to-blue-200">
+            <h1 className="text-2xl sm:text-4xl md:text-5xl lg:text-4xl xl:text-5xl font-extrabold tracking-tight text-white leading-tight">
+              <span className="block">{t.heroTitlePrefix}</span>
+              <span className="block text-transparent bg-clip-text bg-gradient-to-r from-brand-teal-300 via-sky-300 to-blue-200">
                 {t.heroTitleHighlight}
               </span>
             </h1>

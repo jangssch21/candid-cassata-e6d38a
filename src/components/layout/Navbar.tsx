@@ -27,6 +27,18 @@ export default function Navbar({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const t = TRANSLATIONS[lang];
 
+  const handleConsultingClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    setMobileMenuOpen(false);
+    if (window.location.pathname === "/") {
+      const servicesSection = document.getElementById("services");
+      if (servicesSection) {
+        e.preventDefault();
+        window.history.pushState(null, "", "/#services");
+        servicesSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+  };
+
   return (
     <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md shadow-sm border-b border-slate-100 transition-all">
       {/* Top Compliance & Quick Contact Bar */}
@@ -114,6 +126,7 @@ export default function Navbar({
               </Link>
               <Link
                 href="/#services"
+                onClick={handleConsultingClick}
                 className="px-2.5 xl:px-3 py-2 rounded-lg hover:text-brand-teal hover:bg-slate-50 transition whitespace-nowrap"
               >
                 {t.navConsulting}
@@ -125,16 +138,16 @@ export default function Navbar({
                 {t.navWhyUs}
               </Link>
               <Link
-                href="/blog"
-                className="px-2.5 xl:px-3 py-2 rounded-lg hover:text-brand-teal hover:bg-slate-50 transition whitespace-nowrap"
-              >
-                {t.navBlog}
-              </Link>
-              <Link
                 href="/#faqs"
                 className="px-2.5 xl:px-3 py-2 rounded-lg hover:text-brand-teal hover:bg-slate-50 transition whitespace-nowrap"
               >
                 {t.navFaqs}
+              </Link>
+              <Link
+                href="/blog"
+                className="px-2.5 xl:px-3 py-2 rounded-lg hover:text-brand-teal hover:bg-slate-50 transition whitespace-nowrap"
+              >
+                {t.navBlog}
               </Link>
               <Link
                 href="/contact"
@@ -215,7 +228,7 @@ export default function Navbar({
             </Link>
             <Link
               href="/#services"
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={handleConsultingClick}
               className="px-3 py-2.5 rounded-lg hover:bg-slate-100"
             >
               {t.navConsulting}
@@ -228,18 +241,18 @@ export default function Navbar({
               {t.navWhyUs}
             </Link>
             <Link
-              href="/blog"
-              onClick={() => setMobileMenuOpen(false)}
-              className="px-3 py-2.5 rounded-lg hover:bg-slate-100"
-            >
-              {t.navBlog}
-            </Link>
-            <Link
               href="/#faqs"
               onClick={() => setMobileMenuOpen(false)}
               className="px-3 py-2.5 rounded-lg hover:bg-slate-100"
             >
               {t.navFaqs}
+            </Link>
+            <Link
+              href="/blog"
+              onClick={() => setMobileMenuOpen(false)}
+              className="px-3 py-2.5 rounded-lg hover:bg-slate-100"
+            >
+              {t.navBlog}
             </Link>
             <Link
               href="/contact"

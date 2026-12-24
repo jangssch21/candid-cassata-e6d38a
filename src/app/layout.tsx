@@ -59,7 +59,7 @@ export default function RootLayout({
       name: "California",
     },
     priceRange: "$0 (Free Consultation)",
-    openingHours: "Mo-Fr 08:30-18:00",
+    openingHours: "Mo-Fr 09:00-17:00",
   };
 
   return (

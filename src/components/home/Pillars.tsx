@@ -8,6 +8,8 @@ import {
   CheckCircle,
   ArrowRight,
   Sparkles,
+  Lock,
+  ExternalLink,
 } from "lucide-react";
 import { Language, TRANSLATIONS } from "@/lib/translations";
 
@@ -20,7 +22,7 @@ export default function Pillars({ onOpenConsultation, lang = "en" }: PillarsProp
   const t = TRANSLATIONS[lang];
 
   return (
-    <section id="services" className="py-20 bg-slate-50 border-b border-slate-200">
+    <section id="services" className="py-20 bg-slate-50 border-b border-slate-200 scroll-mt-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}
         <div className="text-center max-w-3xl mx-auto mb-16">
@@ -84,7 +86,7 @@ export default function Pillars({ onOpenConsultation, lang = "en" }: PillarsProp
             </div>
 
             {/* Card Footer CTA */}
-            <div className="p-6 pt-0">
+            <div className="p-6 pt-0 space-y-2.5">
               <button
                 onClick={() => onOpenConsultation("Medicare")}
                 className="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
@@ -92,6 +94,16 @@ export default function Pillars({ onOpenConsultation, lang = "en" }: PillarsProp
                 <span>{t.pillar1Btn}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
+              <a
+                href="/forms/medicare-application"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-2.5 px-4 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-900 font-semibold text-sm transition-colors flex items-center justify-center gap-2"
+              >
+                <Lock className="w-3.5 h-3.5 text-blue-700 shrink-0" />
+                <span>{t.pillar1FormBtn}</span>
+                <ExternalLink className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+              </a>
             </div>
           </div>
 
@@ -141,7 +153,7 @@ export default function Pillars({ onOpenConsultation, lang = "en" }: PillarsProp
             </div>
 
             {/* Card Footer CTA */}
-            <div className="p-6 pt-0">
+            <div className="p-6 pt-0 space-y-2.5">
               <button
                 onClick={() => onOpenConsultation("Covered California")}
                 className="w-full py-3 px-4 rounded-xl bg-brand-teal hover:bg-brand-teal-700 text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
@@ -149,6 +161,16 @@ export default function Pillars({ onOpenConsultation, lang = "en" }: PillarsProp
                 <span>{t.pillar2Btn}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
+              <a
+                href="/forms/ifp-application"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-2.5 px-4 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-900 font-semibold text-sm transition-colors flex items-center justify-center gap-2"
+              >
+                <Lock className="w-3.5 h-3.5 text-brand-teal shrink-0" />
+                <span>{t.pillar2FormBtn}</span>
+                <ExternalLink className="w-3.5 h-3.5 text-brand-teal shrink-0" />
+              </a>
             </div>
           </div>
 
@@ -198,7 +220,7 @@ export default function Pillars({ onOpenConsultation, lang = "en" }: PillarsProp
             </div>
 
             {/* Card Footer CTA */}
-            <div className="p-6 pt-0">
+            <div className="p-6 pt-0 space-y-2.5">
               <button
                 onClick={() => onOpenConsultation("Group Health")}
                 className="w-full py-3 px-4 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
@@ -206,6 +228,16 @@ export default function Pillars({ onOpenConsultation, lang = "en" }: PillarsProp
                 <span>{t.pillar3Btn}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
+              <a
+                href="/forms/group-health-application"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-2.5 px-4 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-900 font-semibold text-sm transition-colors flex items-center justify-center gap-2"
+              >
+                <Lock className="w-3.5 h-3.5 text-purple-700 shrink-0" />
+                <span>{t.pillar3FormBtn}</span>
+                <ExternalLink className="w-3.5 h-3.5 text-purple-600 shrink-0" />
+              </a>
             </div>
           </div>
         </div>
