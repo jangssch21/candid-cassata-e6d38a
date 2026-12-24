@@ -1,7 +1,15 @@
 {
-  "updatedAt": "2026-12-23T21:09:28.075Z",
-  "totalPublished": 1,
+  "updatedAt": "2026-12-24T19:27:32.405Z",
+  "totalPublished": 2,
   "articles": [
+    {
+      "slug": "how-aca-marketplace-subsidies-and-cost-sharing-reductions-lower-your-monthl",
+      "title": "How ACA Marketplace Subsidies and Cost-Sharing Reductions Lower Your Health Costs",
+      "category": "marketplace-health-insurance",
+      "publishedAt": "2026-12-24T19:27:32.403Z",
+      "updatedAt": "2026-12-24T19:27:32.403Z",
+      "qualityScore": 100
+    },
     {
       "slug": "turning-65-and-enrolling-in-medicare-initial-enrollment-rules-deadlines-and",
       "title": "Turning 65 and Enrolling in Medicare: Initial Enrollment Rules, Deadlines, and Penalty Prevention",
