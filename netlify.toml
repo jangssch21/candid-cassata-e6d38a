@@ -2,6 +2,10 @@
   command = "npm run build"
   publish = ".next"
 
+[build.environment]
+  # NEXT_PUBLIC_APPLICATION_PUBLIC_KEY is an RSA public key intentionally bundled for browser-side encryption
+  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_APPLICATION_PUBLIC_KEY"
+
 [[plugins]]
   package = "@netlify/plugin-nextjs"
 
