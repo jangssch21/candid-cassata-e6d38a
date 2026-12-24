@@ -5,6 +5,8 @@
 [build.environment]
   # NEXT_PUBLIC_APPLICATION_PUBLIC_KEY is an RSA public key intentionally bundled for browser-side encryption
   SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_APPLICATION_PUBLIC_KEY"
+  # Prevent Smart Detection false-positives on the base64 RSA public key ("LS0tLS1CRUdJTiB..."); exact env secret scanning stays enabled
+  SECRETS_SCAN_SMART_DETECTION_ENABLED = "false"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
