@@ -20,8 +20,9 @@ export interface SecureConfirmationOptions {
 
 /**
  * Encrypts the application payload in the browser (RSA-OAEP-4096 + AES-256-GCM)
- * and transmits ONLY the opaque ciphertext envelope (plus optional transient
- * confirmation email address for sending a zero-PHI receipt).
+ * and transmits ONLY the opaque ciphertext envelope:
+ * 1. To `/api/secure-application` (sends encrypted attachment to agency + zero-PHI receipt to applicant)
+ * 2. To Netlify Forms (`/__forms.html`) with ciphertext-only metadata so submissions appear in Netlify Forms
  */
 export async function submitEncryptedApplication(
   formType: ApplicationFormType,
@@ -34,13 +35,9 @@ export async function submitEncryptedApplication(
     payload
   );
 
-  let apiDeliveredRemotely = false;
-  let apiSavedLocally = false;
-  let confirmationEmailSent = false;
-
-  // 2. Submit ciphertext envelope to our hardened API endpoint
-  //    (optional confirmationEmail is used transiently to send a zero-PHI receipt and never stored)
-  try {
+  // 2. Submit ciphertext envelope to hardened API endpoint AND ciphertext-only Netlify Forms in parallel
+  //    (optional confirmationEmail is sent ONLY to our API endpoint for a transient zero-PHI receipt — NEVER to Netlify Forms)
+  const apiPromise = (async () => {
     const requestPayload: Record<string, unknown> = { ...envelope };
     const trimmedEmail = confirmation?.email?.trim();
     if (trimmedEmail) {
@@ -61,40 +58,47 @@ export async function submitEncryptedApplication(
 
     if (apiResponse.ok) {
       const data = await apiResponse.json();
-      apiDeliveredRemotely = Boolean(data.deliveredRemotely);
-      apiSavedLocally = Boolean(data.savedLocally);
-      confirmationEmailSent = Boolean(data.confirmationEmailSent);
+      return {
+        deliveredRemotely: Boolean(data.deliveredRemotely),
+        savedLocally: Boolean(data.savedLocally),
+        confirmationEmailSent: Boolean(data.confirmationEmailSent),
+      };
     }
-  } catch {
-    // Fall through to ciphertext-only Netlify backup
-  }
 
-  // 3. If no remote delivery channel (SMTP/webhook) was configured on the server,
-  //    also transmit the ALREADY-ENCRYPTED ciphertext envelope via Netlify Forms
-  //    so the agency can retrieve and decrypt it offline with their private key.
-  let netlifyAccepted = false;
-  if (!apiDeliveredRemotely) {
-    try {
-      const formResponse = await fetch("/__forms.html", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
-          "form-name": "secure-application",
-          subject: `[ENCRYPTED] ${formType} Application (${envelope.ref})`,
-          ref: envelope.ref,
-          formType: envelope.formType,
-          submittedAt: envelope.submittedAt,
-          kid: envelope.kid,
-          encryptedEnvelope: JSON.stringify(envelope),
-        }).toString(),
-      });
-      netlifyAccepted = formResponse.ok;
-    } catch {
-      // Local dev servers may not handle Netlify /__forms.html POSTs
-    }
-  }
+    return {
+      deliveredRemotely: false,
+      savedLocally: false,
+      confirmationEmailSent: false,
+    };
+  })();
 
-  if (!apiDeliveredRemotely && !apiSavedLocally && !netlifyAccepted) {
+  const netlifyPromise = (async () => {
+    const formResponse = await fetch("/__forms.html", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        "form-name": "secure-application",
+        subject: `[ENCRYPTED] ${formType} Application (${envelope.ref})`,
+        ref: envelope.ref,
+        formType: envelope.formType,
+        submittedAt: envelope.submittedAt,
+        kid: envelope.kid,
+        encryptedEnvelope: JSON.stringify(envelope),
+      }).toString(),
+    });
+    return formResponse.ok;
+  })();
+
+  const [apiSettled, netlifySettled] = await Promise.allSettled([apiPromise, netlifyPromise]);
+
+  const apiResult =
+    apiSettled.status === "fulfilled"
+      ? apiSettled.value
+      : { deliveredRemotely: false, savedLocally: false, confirmationEmailSent: false };
+
+  const netlifyAccepted = netlifySettled.status === "fulfilled" && netlifySettled.value;
+
+  if (!apiResult.deliveredRemotely && !apiResult.savedLocally && !netlifyAccepted) {
     throw new Error(
       "Your encrypted application could not be transmitted right now. Please try again or call our office directly."
     );
@@ -105,11 +109,11 @@ export async function submitEncryptedApplication(
     keyFingerprint: envelope.kid,
     submittedAt: envelope.submittedAt,
     formType: envelope.formType,
-    deliveryChannel: apiDeliveredRemotely
+    deliveryChannel: apiResult.deliveredRemotely
       ? "api"
       : netlifyAccepted
       ? "netlify-ciphertext"
       : "local-encrypted",
-    confirmationEmailSent,
+    confirmationEmailSent: apiResult.confirmationEmailSent,
   };
 }

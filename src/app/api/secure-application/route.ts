@@ -379,7 +379,11 @@ export async function POST(request: Request) {
     //    (b) Zero-PHI confirmation receipt to the applicant (if confirmationEmail provided)
     const smtpUser = process.env.SMTP_USER?.trim();
     const smtpPass = process.env.SMTP_PASS?.trim();
-    const ownerEmail = process.env.OWNER_EMAIL?.trim() || AGENCY_CONFIG.email;
+    const ownerEmailRaw = process.env.OWNER_EMAIL?.trim() || AGENCY_CONFIG.email;
+    const ownerRecipients = ownerEmailRaw
+      .split(/[,;]+/)
+      .map((addr) => addr.trim())
+      .filter(Boolean);
     const smtpPort = Number(process.env.SMTP_PORT) || 587;
 
     if (smtpUser && smtpPass) {
@@ -396,7 +400,7 @@ export async function POST(request: Request) {
 
         const ownerSendPromise = transporter.sendMail({
           from: `"${AGENCY_CONFIG.shortName} Secure Portal" <${smtpUser}>`,
-          to: ownerEmail,
+          to: ownerRecipients,
           subject: `[ENCRYPTED] ${formTitle} — Ref ${envelope.ref}`,
           text: [
             `A new end-to-end encrypted health insurance application has been submitted.`,

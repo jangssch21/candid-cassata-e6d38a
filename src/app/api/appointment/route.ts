@@ -157,7 +157,11 @@ export async function POST(request: Request) {
     // 2. Email Dispatch via Nodemailer (requires SMTP env vars)
     const smtpUser = process.env.SMTP_USER?.trim();
     const smtpPass = process.env.SMTP_PASS?.trim();
-    const ownerEmail = process.env.OWNER_EMAIL?.trim() || AGENCY_CONFIG.email;
+    const ownerEmailRaw = process.env.OWNER_EMAIL?.trim() || AGENCY_CONFIG.email;
+    const ownerRecipients = ownerEmailRaw
+      .split(/[,;]+/)
+      .map((addr) => addr.trim())
+      .filter(Boolean);
     const smtpPort = Number(process.env.SMTP_PORT) || 587;
 
     let ownerEmailSent = false;
@@ -194,7 +198,7 @@ export async function POST(request: Request) {
         // Email 1: Notification to Agency Owner
         const ownerMailOptions = {
           from: `"${AGENCY_CONFIG.shortName} Inquiries" <${smtpUser}>`,
-          to: ownerEmail,
+          to: ownerRecipients,
           replyTo: email,
           subject: `${copy.ownerSubjectPrefix}: ${name} (${sanitizeHeaderValue(service)})`,
           text: [

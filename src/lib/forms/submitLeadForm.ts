@@ -16,23 +16,18 @@ export interface LeadSubmissionInput {
 export interface LeadSubmissionResult {
   appointmentId: string | null;
   confirmationEmailSent: boolean;
+  netlifyRecorded: boolean;
 }
 
 /**
- * Submits a general lead form to `/api/appointment` so both the agency
- * and the submitter receive confirmation emails via SMTP, with automatic
- * fallback to Netlify Forms (`/__forms.html`) if SMTP is unavailable.
+ * Submits a general lead form to BOTH:
+ * 1. `/api/appointment` — sends the confirmation email to the submitter & agency email via SMTP.
+ * 2. `/__forms.html` — records every submission in the Netlify Forms dashboard.
  */
 export async function submitLeadForm(
   input: LeadSubmissionInput
 ): Promise<LeadSubmissionResult> {
-  let apiSucceeded = false;
-  let ownerEmailSent = false;
-  let clientEmailSent = false;
-  let appointmentId: string | null = null;
-  let apiErrorMessage: string | null = null;
-
-  try {
+  const apiPromise = (async () => {
     const apiResponse = await fetch("/api/appointment", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -51,57 +46,75 @@ export async function submitLeadForm(
 
     if (apiResponse.ok) {
       const data = await apiResponse.json();
-      apiSucceeded = Boolean(data.success);
-      ownerEmailSent = Boolean(data.ownerEmailSent ?? data.emailSent);
-      clientEmailSent = Boolean(data.clientEmailSent ?? data.emailSent);
-      appointmentId = typeof data.appointmentId === "string" ? data.appointmentId : null;
-    } else if (apiResponse.status >= 400 && apiResponse.status < 500) {
+      return {
+        ok: Boolean(data.success),
+        clientEmailSent: Boolean(data.clientEmailSent ?? data.emailSent),
+        appointmentId: typeof data.appointmentId === "string" ? data.appointmentId : null,
+        clientError: null as string | null,
+      };
+    }
+
+    if (apiResponse.status >= 400 && apiResponse.status < 500) {
       const errData = await apiResponse.json().catch(() => null);
-      apiErrorMessage = errData?.error || null;
+      return {
+        ok: false,
+        clientEmailSent: false,
+        appointmentId: null,
+        clientError: (errData?.error as string) || "Please check your form details and try again.",
+      };
     }
-  } catch {
-    // Fall through to Netlify Forms backup
+
+    return {
+      ok: false,
+      clientEmailSent: false,
+      appointmentId: null,
+      clientError: null as string | null,
+    };
+  })();
+
+  const netlifyPromise = (async () => {
+    const params = new URLSearchParams({
+      "form-name": input.formType,
+      subject: input.netlifySubject,
+      name: input.name,
+      phone: input.phone,
+      email: input.email,
+      service: input.service || "",
+    });
+    if (input.preferredTime !== undefined) params.set("preferredTime", input.preferredTime);
+    if (input.zipCode !== undefined) params.set("zipCode", input.zipCode);
+    if (input.priority !== undefined) params.set("priority", input.priority);
+    if (input.notes !== undefined) params.set("notes", input.notes);
+
+    const formResponse = await fetch("/__forms.html", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: params.toString(),
+    });
+    return formResponse.ok;
+  })();
+
+  const [apiSettled, netlifySettled] = await Promise.allSettled([apiPromise, netlifyPromise]);
+
+  const apiResult =
+    apiSettled.status === "fulfilled"
+      ? apiSettled.value
+      : { ok: false, clientEmailSent: false, appointmentId: null, clientError: null };
+
+  const netlifyAccepted = netlifySettled.status === "fulfilled" && netlifySettled.value;
+
+  // If the API explicitly rejected invalid input (4xx), surface that message
+  if (apiResult.clientError) {
+    throw new Error(apiResult.clientError);
   }
 
-  // If the server explicitly rejected invalid input (4xx), surface that immediately
-  if (apiErrorMessage) {
-    throw new Error(apiErrorMessage);
-  }
-
-  // If SMTP did not deliver to the agency owner, submit to Netlify Forms as a backup
-  let netlifyAccepted = false;
-  if (!ownerEmailSent) {
-    try {
-      const params = new URLSearchParams({
-        "form-name": input.formType,
-        subject: input.netlifySubject,
-        name: input.name,
-        phone: input.phone,
-        email: input.email,
-        service: input.service || "",
-      });
-      if (input.preferredTime !== undefined) params.set("preferredTime", input.preferredTime);
-      if (input.zipCode !== undefined) params.set("zipCode", input.zipCode);
-      if (input.priority !== undefined) params.set("priority", input.priority);
-      if (input.notes !== undefined) params.set("notes", input.notes);
-
-      const formResponse = await fetch("/__forms.html", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: params.toString(),
-      });
-      netlifyAccepted = formResponse.ok;
-    } catch {
-      // Local dev servers do not serve Netlify Forms POST handlers
-    }
-  }
-
-  if (!apiSucceeded && !netlifyAccepted) {
+  if (!apiResult.ok && !netlifyAccepted) {
     throw new Error("Form submission failed");
   }
 
   return {
-    appointmentId,
-    confirmationEmailSent: clientEmailSent,
+    appointmentId: apiResult.appointmentId,
+    confirmationEmailSent: apiResult.clientEmailSent,
+    netlifyRecorded: netlifyAccepted,
   };
 }
