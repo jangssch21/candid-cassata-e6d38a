@@ -1,0 +1,59 @@
+{
+  "runId": "2026-12-24-production-1798140401254",
+  "batchDateLA": "2026-12-24",
+  "dayOfWeekLA": "Thursday",
+  "startedAt": "2026-12-24T19:26:41.229Z",
+  "completedAt": "2026-12-24T19:27:32.405Z",
+  "mode": "production",
+  "status": "completed",
+  "targetCount": 1,
+  "publishedCount": 1,
+  "heldForReviewCount": 0,
+  "failedCount": 0,
+  "articles": [
+    {
+      "slug": "how-aca-marketplace-subsidies-and-cost-sharing-reductions-lower-your-monthl",
+      "title": "How ACA Marketplace Subsidies and Cost-Sharing Reductions Lower Your Health Costs",
+      "category": "marketplace-health-insurance",
+      "status": "published",
+      "qualityScore": 100,
+      "wordCount": 1481,
+      "url": "https://ultraproone.com/blog/how-aca-marketplace-subsidies-and-cost-sharing-reductions-lower-your-monthl"
+    }
+  ],
+  "sitemapUpdated": true,
+  "publishedUrls": [
+    "https://ultraproone.com/blog/how-aca-marketplace-subsidies-and-cost-sharing-reductions-lower-your-monthl"
+  ],
+  "notes": [],
+  "tokenUsage": {
+    "calls": 3,
+    "promptTokens": 5585,
+    "outputTokens": 5512,
+    "thoughtTokens": 0,
+    "totalTokens": 11097,
+    "byStage": {
+      "generate": {
+        "calls": 1,
+        "promptTokens": 932,
+        "outputTokens": 2486,
+        "thoughtTokens": 0,
+        "totalTokens": 3418
+      },
+      "fact-check": {
+        "calls": 1,
+        "promptTokens": 2288,
+        "outputTokens": 10,
+        "thoughtTokens": 0,
+        "totalTokens": 2298
+      },
+      "translate-ko": {
+        "calls": 1,
+        "promptTokens": 2365,
+        "outputTokens": 3016,
+        "thoughtTokens": 0,
+        "totalTokens": 5381
+      }
+    }
+  }
+}
