@@ -16,10 +16,12 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { AGENCY_CONFIG } from "@/lib/data";
+import { submitLeadForm } from "@/lib/forms/submitLeadForm";
 
 export default function ContactPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [confirmationEmailSent, setConfirmationEmailSent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
@@ -36,29 +38,24 @@ export default function ContactPage() {
     setSubmitError(null);
 
     try {
-      const response = await fetch("/__forms.html", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
-          "form-name": "contact",
-          subject: "New contact page inquiry (%{submissionId})",
-          name: formData.name,
-          phone: formData.phone,
-          email: formData.email,
-          service: formData.service,
-          notes: formData.message,
-        }).toString(),
+      const result = await submitLeadForm({
+        formType: "contact",
+        netlifySubject: "New contact page inquiry (%{submissionId})",
+        name: formData.name,
+        phone: formData.phone,
+        email: formData.email,
+        service: formData.service,
+        notes: formData.message,
       });
 
-      if (!response.ok) {
-        throw new Error(`Form submission failed: ${response.status}`);
-      }
-
+      setConfirmationEmailSent(result.confirmationEmailSent);
       setSubmitted(true);
     } catch (err) {
       console.error("Contact submit error:", err);
       setSubmitError(
-        `Sorry, your message could not be sent right now. Please try again or call us directly at ${AGENCY_CONFIG.phone}.`
+        err instanceof Error && err.message !== "Form submission failed"
+          ? err.message
+          : `Sorry, your message could not be sent right now. Please try again or call us directly at ${AGENCY_CONFIG.phone}.`
       );
     } finally {
       setIsSubmitting(false);
@@ -174,10 +171,19 @@ export default function ContactPage() {
                     </div>
                     <h3 className="text-2xl font-bold text-slate-900 mb-2">Message Sent!</h3>
                     <p className="text-slate-600 text-sm max-w-md mx-auto mb-6">
-                      Thank you for contacting <strong>{AGENCY_CONFIG.name}</strong>. A California-certified insurance advisor will review your message and reach out shortly.
+                      Thank you for contacting <strong>{AGENCY_CONFIG.name}</strong>.
+                      {confirmationEmailSent && (
+                        <>
+                          {" "}We&apos;ve sent a confirmation email to <strong>{formData.email}</strong>.
+                        </>
+                      )}{" "}
+                      A California-certified insurance advisor will review your message and reach out shortly.
                     </p>
                     <button
-                      onClick={() => setSubmitted(false)}
+                      onClick={() => {
+                        setSubmitted(false);
+                        setConfirmationEmailSent(false);
+                      }}
                       className="px-6 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50"
                     >
                       Send Another Inquiry

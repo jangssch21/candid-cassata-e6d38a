@@ -236,7 +236,7 @@ export default function IfpApplicationFormPage() {
           signatureDate: form.signatureDate,
           formLanguage: lang,
         },
-      });
+      }, { email: form.email.trim(), lang });
 
       handleClearAllData();
       setSubmissionResult(result);

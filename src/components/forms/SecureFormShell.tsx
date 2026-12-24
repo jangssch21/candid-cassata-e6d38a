@@ -439,6 +439,17 @@ export default function SecureFormShell({
                 </div>
               </div>
 
+              {submissionResult.confirmationEmailSent && (
+                <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-xs sm:text-sm text-emerald-900 flex items-start gap-2.5 leading-relaxed">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <span>
+                    {lang === "ko"
+                      ? "입력하신 이메일 주소로 접수 확인 영수증 이메일이 발송되었습니다 (보안을 위해 민감 정보는 포함되지 않았습니다)."
+                      : "A confirmation receipt email has been sent to the email address you provided (no confidential details included)."}
+                  </span>
+                </div>
+              )}
+
               <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-xs sm:text-sm text-blue-950 leading-relaxed">
                 <strong>{lang === "ko" ? "다음 절차 안내:" : "What Happens Next:"}</strong>{" "}
                 {lang === "ko"

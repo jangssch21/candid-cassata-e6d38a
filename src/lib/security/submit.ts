@@ -10,15 +10,23 @@ export interface SecureSubmissionResult {
   submittedAt: string;
   formType: ApplicationFormType;
   deliveryChannel: "api" | "netlify-ciphertext" | "local-encrypted";
+  confirmationEmailSent: boolean;
+}
+
+export interface SecureConfirmationOptions {
+  email?: string;
+  lang?: "en" | "ko";
 }
 
 /**
  * Encrypts the application payload in the browser (RSA-OAEP-4096 + AES-256-GCM)
- * and transmits ONLY the opaque ciphertext envelope.
+ * and transmits ONLY the opaque ciphertext envelope (plus optional transient
+ * confirmation email address for sending a zero-PHI receipt).
  */
 export async function submitEncryptedApplication(
   formType: ApplicationFormType,
-  payload: Record<string, unknown>
+  payload: Record<string, unknown>,
+  confirmation?: SecureConfirmationOptions
 ): Promise<SecureSubmissionResult> {
   // 1. Encrypt entirely inside the browser before any network traffic
   const envelope: EncryptedApplicationEnvelope = await encryptApplicationPayload(
@@ -28,22 +36,34 @@ export async function submitEncryptedApplication(
 
   let apiDeliveredRemotely = false;
   let apiSavedLocally = false;
+  let confirmationEmailSent = false;
 
   // 2. Submit ciphertext envelope to our hardened API endpoint
+  //    (optional confirmationEmail is used transiently to send a zero-PHI receipt and never stored)
   try {
+    const requestPayload: Record<string, unknown> = { ...envelope };
+    const trimmedEmail = confirmation?.email?.trim();
+    if (trimmedEmail) {
+      requestPayload.confirmationEmail = trimmedEmail;
+      if (confirmation?.lang === "ko" || confirmation?.lang === "en") {
+        requestPayload.confirmationLang = confirmation.lang;
+      }
+    }
+
     const apiResponse = await fetch("/api/secure-application", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "Cache-Control": "no-store",
       },
-      body: JSON.stringify(envelope),
+      body: JSON.stringify(requestPayload),
     });
 
     if (apiResponse.ok) {
       const data = await apiResponse.json();
       apiDeliveredRemotely = Boolean(data.deliveredRemotely);
       apiSavedLocally = Boolean(data.savedLocally);
+      confirmationEmailSent = Boolean(data.confirmationEmailSent);
     }
   } catch {
     // Fall through to ciphertext-only Netlify backup
@@ -90,5 +110,6 @@ export async function submitEncryptedApplication(
       : netlifyAccepted
       ? "netlify-ciphertext"
       : "local-encrypted",
+    confirmationEmailSent,
   };
 }

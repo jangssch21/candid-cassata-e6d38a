@@ -234,7 +234,7 @@ export default function GroupHealthApplicationFormPage() {
           signatureDate: form.signatureDate,
           formLanguage: lang,
         },
-      });
+      }, { email: form.contactEmail.trim(), lang });
 
       handleClearAllData();
       setSubmissionResult(result);

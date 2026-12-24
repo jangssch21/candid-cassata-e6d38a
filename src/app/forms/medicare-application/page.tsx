@@ -215,7 +215,7 @@ export default function MedicareApplicationFormPage() {
           signatureDate: form.signatureDate,
           formLanguage: lang,
         },
-      });
+      }, { email: form.email.trim(), lang });
 
       // Immediately wipe sensitive form fields from browser memory
       handleClearAllData();

@@ -17,6 +17,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { AGENCY_CONFIG } from "@/lib/data";
+import { submitLeadForm } from "@/lib/forms/submitLeadForm";
 
 export default function QuoteWizard() {
   const [step, setStep] = useState(1);
@@ -29,6 +30,7 @@ export default function QuoteWizard() {
     email: "",
   });
   const [isCompleted, setIsCompleted] = useState(false);
+  const [confirmationEmailSent, setConfirmationEmailSent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -85,30 +87,25 @@ export default function QuoteWizard() {
     setSubmitError(null);
 
     try {
-      const response = await fetch("/__forms.html", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
-          "form-name": "quote-request",
-          subject: "New quote request (%{submissionId})",
-          name: formData.fullName,
-          phone: formData.phone,
-          email: formData.email,
-          service: formData.coverageType,
-          zipCode: formData.zipCode,
-          priority: formData.priority,
-        }).toString(),
+      const result = await submitLeadForm({
+        formType: "quote-request",
+        netlifySubject: "New quote request (%{submissionId})",
+        name: formData.fullName,
+        phone: formData.phone,
+        email: formData.email,
+        service: formData.coverageType,
+        zipCode: formData.zipCode,
+        priority: formData.priority,
       });
 
-      if (!response.ok) {
-        throw new Error(`Form submission failed: ${response.status}`);
-      }
-
+      setConfirmationEmailSent(result.confirmationEmailSent);
       setIsCompleted(true);
     } catch (err) {
       console.error("Quote submit error:", err);
       setSubmitError(
-        `Sorry, your quote request could not be sent right now. Please try again or call us directly at ${AGENCY_CONFIG.phone}.`
+        err instanceof Error && err.message !== "Form submission failed"
+          ? err.message
+          : `Sorry, your quote request could not be sent right now. Please try again or call us directly at ${AGENCY_CONFIG.phone}.`
       );
     } finally {
       setIsSubmitting(false);
@@ -185,7 +182,16 @@ export default function QuoteWizard() {
                 <div className="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl p-3 text-xs mb-5 max-w-md mx-auto text-left flex items-start gap-2">
                   <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                   <div>
-                    <strong>Request Received!</strong> Our licensed California brokerage team has been notified and will reach out to you directly at <strong>{formData.phone}</strong>.
+                    <strong>Request Received!</strong>{" "}
+                    {confirmationEmailSent ? (
+                      <>
+                        A confirmation email has been sent to <strong>{formData.email}</strong>. Our licensed California brokerage team has been notified and will reach out to you directly at <strong>{formData.phone}</strong>.
+                      </>
+                    ) : (
+                      <>
+                        Our licensed California brokerage team has been notified and will reach out to you directly at <strong>{formData.phone}</strong>.
+                      </>
+                    )}
                   </div>
                 </div>
 
@@ -219,6 +225,7 @@ export default function QuoteWizard() {
                   <button
                     onClick={() => {
                       setIsCompleted(false);
+                      setConfirmationEmailSent(false);
                       setStep(1);
                     }}
                     className="px-6 py-3 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-100 transition"
