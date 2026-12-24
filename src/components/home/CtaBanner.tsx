@@ -23,11 +23,11 @@ export default function CtaBanner({ onOpenConsultation, lang = "en" }: CtaBanner
           {t.ctaTag}
         </div>
 
-        <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight max-w-3xl mx-auto leading-tight">
+        <h2 className="text-3xl sm:text-4xl font-bold tracking-tight max-w-3xl mx-auto leading-tight">
           {t.ctaTitle}
         </h2>
 
-        <p className="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto mt-4 mb-10 leading-relaxed">
+        <p className="text-slate-200 text-base sm:text-[1.0625rem] max-w-2xl mx-auto mt-4 mb-10 leading-relaxed">
           {t.ctaDesc}
         </p>
 
@@ -49,7 +49,7 @@ export default function CtaBanner({ onOpenConsultation, lang = "en" }: CtaBanner
           </a>
         </div>
 
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-400">
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-slate-300">
           <span className="flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5 text-brand-teal-400" />
             {t.officeHours}

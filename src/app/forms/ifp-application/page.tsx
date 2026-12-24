@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import { Lock, Loader2, Plus, Trash2, AlertCircle, Users } from "lucide-react";
 import SecureFormShell from "@/components/forms/SecureFormShell";
 import {
@@ -51,6 +51,7 @@ function createInitialState() {
     dateOfBirth: "",
     gender: "",
     ssn: "",
+    ssnByPhone: false,
     citizenshipStatus: "U.S. Citizen",
     tobaccoUse: "No",
     phone: "",
@@ -83,17 +84,32 @@ function createInitialState() {
 export default function IfpApplicationFormPage() {
   const { lang } = useLanguage();
   const [form, setForm] = useState(createInitialState);
+  const [langTouched, setLangTouched] = useState(false);
   const [dependents, setDependents] = useState<HouseholdMember[]>([]);
   const [encryptionReady, setEncryptionReady] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [submissionResult, setSubmissionResult] = useState<SecureSubmissionResult | null>(null);
 
+  // Automatically default Preferred Language to Korean when filling the form in Korean mode
+  useEffect(() => {
+    if (!langTouched) {
+      setForm((prev) => ({
+        ...prev,
+        preferredLanguage: lang === "ko" ? "Korean" : "English",
+      }));
+    }
+  }, [lang, langTouched]);
+
   const handleClearAllData = useCallback(() => {
-    setForm(createInitialState());
+    setForm({
+      ...createInitialState(),
+      preferredLanguage: lang === "ko" ? "Korean" : "English",
+    });
+    setLangTouched(false);
     setDependents([]);
     setErrorMessage(null);
-  }, []);
+  }, [lang]);
 
   const addDependent = () => {
     setDependents((prev) => [
@@ -138,11 +154,11 @@ export default function IfpApplicationFormPage() {
       return;
     }
 
-    if (!isValidSsn(form.ssn)) {
+    if (!form.ssnByPhone && !isValidSsn(form.ssn)) {
       setErrorMessage(
         lang === "ko"
-          ? "주 신청인의 유효한 9자리 소셜 시큐리티 번호(SSN)를 입력해 주세요."
-          : "Please enter a valid 9-digit Social Security Number (XXX-XX-XXXX) for the primary applicant."
+          ? "주 신청인의 유효한 9자리 소셜 시큐리티 번호(SSN)를 입력하거나 전화 전달 옵션을 선택해 주세요."
+          : "Please enter a valid 9-digit Social Security Number (XXX-XX-XXXX) or select the option to provide it by phone."
       );
       return;
     }
@@ -201,7 +217,7 @@ export default function IfpApplicationFormPage() {
           lastName: form.lastName.trim(),
           dateOfBirth: form.dateOfBirth,
           gender: form.gender,
-          ssn: form.ssn,
+          ssn: form.ssnByPhone ? "Applicant prefers to provide SSN by phone" : form.ssn,
           citizenshipStatus: form.citizenshipStatus,
           tobaccoUse: form.tobaccoUse,
           phone: form.phone,
@@ -258,10 +274,10 @@ export default function IfpApplicationFormPage() {
 
   return (
     <SecureFormShell
-      formTitleEn="IFP Application Form"
-      formTitleKo="개인/가족 건강보험 신청서 (IFP Application Form)"
+      formTitleEn="Individual & Family Plan Application"
+      formTitleKo="개인/가족 건강보험 신청서"
       subtitleEn="Confidential California Individual & Family Plan (Covered California & Off-Exchange) enrollment and subsidy application."
-      subtitleKo="커버드 캘리포니아(정부 보조금 포함) 및 개인/가족 건강보험(IFP) 가입을 위한 기밀 암호화 신청서입니다."
+      subtitleKo="커버드 캘리포니아(정부 보조금 포함) 및 개인/가족 건강보험 가입을 위한 기밀 암호화 신청서입니다."
       badgeEn="Covered California & Individual/Family Plans"
       badgeKo="커버드 캘리포니아 & 개인/가족 플랜"
       accent="teal"
@@ -295,13 +311,13 @@ export default function IfpApplicationFormPage() {
                 className={FORM_INPUT_CLASS}
               >
                 <option value="Covered California (With Subsidies)">
-                  {lang === "ko" ? "커버드 캘리포니아 (정부 보조금 신청)" : "Covered California (With Federal/State Subsidies)"}
+                  {lang === "ko" ? "커버드 캘리포니아 (정부 보조금 신청)" : "Covered California (With Subsidies)"}
                 </option>
                 <option value="Covered California (No Financial Assistance)">
-                  {lang === "ko" ? "커버드 캘리포니아 (보조금 미신청)" : "Covered California (Without Financial Assistance)"}
+                  {lang === "ko" ? "커버드 캘리포니아 (보조금 미신청)" : "Covered California (No Subsidies)"}
                 </option>
                 <option value="Off-Exchange Direct Carrier Plan">
-                  {lang === "ko" ? "오프익스체인지 보험사 직접 가입 (Off-Exchange)" : "Off-Exchange Direct Carrier Plan"}
+                  {lang === "ko" ? "오프익스체인지 보험사 직접 가입" : "Off-Exchange Direct Carrier Plan"}
                 </option>
               </select>
             </div>
@@ -344,7 +360,7 @@ export default function IfpApplicationFormPage() {
 
             <div>
               <label htmlFor="ifp-eff-date" className={FORM_LABEL_CLASS}>
-                {lang === "ko" ? "희망 보험 개시일 *" : "Requested Coverage Start Date *"}
+                {lang === "ko" ? "희망 보험 개시일 (월/일/연도) *" : "Requested Coverage Start Date *"}
               </label>
               <input
                 id="ifp-eff-date"
@@ -358,7 +374,7 @@ export default function IfpApplicationFormPage() {
 
             <div>
               <label htmlFor="ifp-tier" className={FORM_LABEL_CLASS}>
-                {lang === "ko" ? "선호 메탈 티어" : "Preferred Metal Tier"}
+                {lang === "ko" ? "선호 플랜 등급 (선택)" : "Preferred Metal Tier"}
               </label>
               <select
                 id="ifp-tier"
@@ -376,7 +392,7 @@ export default function IfpApplicationFormPage() {
               </select>
             </div>
 
-            <div>
+            <div className={!isSep ? "sm:col-span-2" : ""}>
               <label htmlFor="ifp-carrier" className={FORM_LABEL_CLASS}>
                 {lang === "ko" ? "선호 보험사 (선택)" : "Preferred Carrier (Optional)"}
               </label>
@@ -398,7 +414,7 @@ export default function IfpApplicationFormPage() {
           title={lang === "ko" ? "주 신청인 인적 사항 및 기밀 정보" : "Primary Applicant Personal & Confidential Info"}
           subtitle={
             lang === "ko"
-              ? "세금 보고 및 커버드 캘리포니아 등록에 사용될 법적 정보를 정확히 입력해 주세요."
+              ? "커버드 캘리포니아 등록을 위해 법적 성명과 주소는 영문(ID·세금보고 기준)으로 입력해 주세요."
               : "Provide legal details matching your tax return and identity documents."
           }
           badge={lang === "ko" ? "종단간 암호화 보호" : "End-to-End Encrypted"}
@@ -407,7 +423,7 @@ export default function IfpApplicationFormPage() {
           <div className="grid grid-cols-1 sm:grid-cols-6 gap-4">
             <div className="sm:col-span-2">
               <label htmlFor="ifp-first" className={FORM_LABEL_CLASS}>
-                {lang === "ko" ? "이름 (First Name) *" : "Legal First Name *"}
+                {lang === "ko" ? "영문 이름 (First Name) *" : "Legal First Name *"}
               </label>
               <input
                 id="ifp-first"
@@ -415,12 +431,13 @@ export default function IfpApplicationFormPage() {
                 required
                 value={form.firstName}
                 onChange={(e) => setForm({ ...form, firstName: e.target.value })}
+                placeholder={lang === "ko" ? "예: Gil Dong" : ""}
                 className={FORM_INPUT_CLASS}
               />
             </div>
             <div className="sm:col-span-1">
               <label htmlFor="ifp-mi" className={FORM_LABEL_CLASS}>
-                {lang === "ko" ? "중간(MI)" : "M.I."}
+                {lang === "ko" ? "중간 (MI)" : "M.I."}
               </label>
               <input
                 id="ifp-mi"
@@ -433,7 +450,7 @@ export default function IfpApplicationFormPage() {
             </div>
             <div className="sm:col-span-3">
               <label htmlFor="ifp-last" className={FORM_LABEL_CLASS}>
-                {lang === "ko" ? "성 (Last Name) *" : "Legal Last Name *"}
+                {lang === "ko" ? "영문 성 (Last Name) *" : "Legal Last Name *"}
               </label>
               <input
                 id="ifp-last"
@@ -441,6 +458,7 @@ export default function IfpApplicationFormPage() {
                 required
                 value={form.lastName}
                 onChange={(e) => setForm({ ...form, lastName: e.target.value })}
+                placeholder={lang === "ko" ? "예: Hong" : ""}
                 className={FORM_INPUT_CLASS}
               />
             </div>
@@ -449,7 +467,7 @@ export default function IfpApplicationFormPage() {
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
             <div>
               <label htmlFor="ifp-dob" className={FORM_LABEL_CLASS}>
-                {lang === "ko" ? "생년월일 *" : "Date of Birth *"}
+                {lang === "ko" ? "생년월일 (월/일/연도) *" : "Date of Birth *"}
               </label>
               <input
                 id="ifp-dob"
@@ -521,6 +539,9 @@ export default function IfpApplicationFormPage() {
             value={form.ssn}
             onChange={(val) => setForm({ ...form, ssn: val })}
             required
+            allowProvideByPhone
+            provideByPhone={form.ssnByPhone}
+            onProvideByPhoneChange={(checked) => setForm({ ...form, ssnByPhone: checked })}
             lang={lang}
           />
 
@@ -560,11 +581,14 @@ export default function IfpApplicationFormPage() {
               <select
                 id="ifp-lang"
                 value={form.preferredLanguage}
-                onChange={(e) => setForm({ ...form, preferredLanguage: e.target.value })}
+                onChange={(e) => {
+                  setLangTouched(true);
+                  setForm({ ...form, preferredLanguage: e.target.value });
+                }}
                 className={FORM_INPUT_CLASS}
               >
-                <option value="English">English</option>
-                <option value="Korean">한국어 (Korean)</option>
+                <option value="Korean">{lang === "ko" ? "한국어 (Korean)" : "Korean (한국어)"}</option>
+                <option value="English">{lang === "ko" ? "영어 (English)" : "English"}</option>
                 <option value="Spanish">Español (Spanish)</option>
                 <option value="Other">{lang === "ko" ? "기타" : "Other"}</option>
               </select>
@@ -587,7 +611,7 @@ export default function IfpApplicationFormPage() {
             </div>
             <div className="sm:col-span-2">
               <label htmlFor="ifp-apt" className={FORM_LABEL_CLASS}>
-                {lang === "ko" ? "동/호수" : "Apt / Unit"}
+                {lang === "ko" ? "동/호수 (Apt / Unit)" : "Apt / Unit"}
               </label>
               <input
                 id="ifp-apt"
@@ -797,7 +821,7 @@ export default function IfpApplicationFormPage() {
           }
           accentColor="teal"
         >
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
             <div>
               <label htmlFor="ifp-tax-status" className={FORM_LABEL_CLASS}>
                 {lang === "ko" ? "세금 보고 유형 *" : "Tax Filing Status *"}
@@ -817,7 +841,7 @@ export default function IfpApplicationFormPage() {
             </div>
             <div>
               <label htmlFor="ifp-hh-size" className={FORM_LABEL_CLASS}>
-                {lang === "ko" ? "총 세금 가구원 수 *" : "Total Tax Household Size *"}
+                {lang === "ko" ? "총 세금 가구원 수 *" : "Tax Household Size *"}
               </label>
               <input
                 id="ifp-hh-size"
@@ -832,7 +856,7 @@ export default function IfpApplicationFormPage() {
             </div>
             <div>
               <label htmlFor="ifp-magi" className={FORM_LABEL_CLASS}>
-                {lang === "ko" ? "연간 예상 가구 총소득 (MAGI, $) *" : "Estimated Annual Household Income ($) *"}
+                {lang === "ko" ? "예상 연 가구 소득 ($) *" : "Est. Annual Income ($) *"}
               </label>
               <input
                 id="ifp-magi"
@@ -840,7 +864,7 @@ export default function IfpApplicationFormPage() {
                 required
                 value={form.estimatedAnnualIncome}
                 onChange={(e) => setForm({ ...form, estimatedAnnualIncome: e.target.value })}
-                placeholder="e.g. $58,000"
+                placeholder={lang === "ko" ? "예: $58,000" : "e.g. $58,000"}
                 className={FORM_INPUT_CLASS}
               />
             </div>
@@ -938,8 +962,8 @@ export default function IfpApplicationFormPage() {
           signatureDate={form.signatureDate}
           onSignatureDateChange={(date) => setForm({ ...form, signatureDate: date })}
           specificAuthorizationText={{
-            en: "I authorize Ultra Pro One Insurance Solutions (Certified Covered California Agency, CDI #6020496) to act as my designated Certified Insurance Agent for Covered California and/or direct California carrier enrollment. All SSNs, household income figures, and personal data are encrypted in your browser (RSA-4096 + AES-256-GCM) prior to transmission.",
-            ko: "본인은 커버드 캘리포니아 공인 에이전시 Ultra Pro One Insurance Solutions (CDI #6020496)를 담당 공인 에이전트(Certified Insurance Agent)로 지정하여 보조금 산정 및 건강보험 가입 절차를 대행하는 것에 동의합니다. 모든 SSN, 소득 정보 및 가족 인적 사항은 전송 전 브라우저에서 RSA-4096 + AES-256-GCM으로 즉시 암호화됩니다.",
+            en: "I authorize Ultra Pro One Insurance Solutions (Certified Covered California Agency, CDI #6020496) to act as my designated Certified Insurance Agent for Covered California and/or direct California carrier enrollment. All SSNs, household income figures, and personal data are encrypted in your browser prior to transmission.",
+            ko: "본인은 커버드 캘리포니아 공인 에이전시 Ultra Pro One Insurance Solutions (CDI #6020496)를 담당 공인 에이전트(Certified Insurance Agent)로 지정하여 보조금 산정 및 건강보험 가입 절차를 대행하는 것에 동의합니다. 모든 SSN, 소득 정보 및 가족 인적 사항은 전송 전 브라우저에서 금융권 수준의 종단간 암호화로 안전하게 보호됩니다.",
           }}
         />
 
@@ -976,7 +1000,7 @@ export default function IfpApplicationFormPage() {
             ) : (
               <>
                 <Lock className="w-4 h-4" />
-                <span>{lang === "ko" ? "암호화하여 IFP 신청서 제출" : "Encrypt & Submit IFP Application"}</span>
+                <span>{lang === "ko" ? "암호화하여 신청서 제출" : "Encrypt & Submit Application"}</span>
               </>
             )}
           </button>

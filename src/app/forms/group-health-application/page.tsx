@@ -254,8 +254,8 @@ export default function GroupHealthApplicationFormPage() {
 
   return (
     <SecureFormShell
-      formTitleEn="Group Health Insurance Form"
-      formTitleKo="그룹 건강보험 신청서 (Group Health Insurance Form)"
+      formTitleEn="Small Group Health Application"
+      formTitleKo="기업 그룹 건강보험 신청서"
       subtitleEn="Confidential California Small Business Group Health Insurance (1–100 Employees) employer intake and employee census form."
       subtitleKo="캘리포니아 소규모 기업(1~100인) 단체 건강보험 가입 및 직원 명부(Census) 제출을 위한 기밀 암호화 신청서입니다."
       badgeEn="California Small Business • 1–100 Employees"

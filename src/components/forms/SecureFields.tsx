@@ -29,9 +29,9 @@ export function FormSectionCard({
   children,
 }: FormSectionCardProps) {
   const accentStyles = {
-    blue: "bg-blue-600 text-white",
+    blue: "bg-brand-navy text-white",
     teal: "bg-brand-teal text-white",
-    purple: "bg-purple-700 text-white",
+    purple: "bg-brand-navy text-white",
   }[accentColor];
 
   return (
@@ -72,6 +72,9 @@ interface SecureSsnInputProps {
   required?: boolean;
   lang: Language;
   helperText?: string;
+  allowProvideByPhone?: boolean;
+  provideByPhone?: boolean;
+  onProvideByPhoneChange?: (checked: boolean) => void;
 }
 
 export function SecureSsnInput({
@@ -82,21 +85,25 @@ export function SecureSsnInput({
   required = true,
   lang,
   helperText,
+  allowProvideByPhone = false,
+  provideByPhone = false,
+  onProvideByPhoneChange,
 }: SecureSsnInputProps) {
   const [revealed, setRevealed] = useState(false);
   const [touched, setTouched] = useState(false);
 
+  const effectivelyRequired = required && !provideByPhone;
   const hasValue = value.trim().length > 0;
-  const valid = !hasValue ? !required : isValidSsn(value);
-  const showError = touched && hasValue && !valid;
+  const valid = provideByPhone ? true : !hasValue ? !effectivelyRequired : isValidSsn(value);
+  const showError = !provideByPhone && touched && hasValue && !valid;
 
   return (
     <div>
       <div className="flex items-center justify-between gap-2 mb-1.5">
         <label htmlFor={id} className="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
-          {label} {required && <span className="text-red-500">*</span>}
+          {label} {effectivelyRequired && <span className="text-red-500">*</span>}
         </label>
-        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 shrink-0">
           <Lock className="w-3 h-3" />
           {lang === "ko" ? "AES-256 암호화" : "AES-256 Encrypted"}
         </span>
@@ -113,27 +120,56 @@ export function SecureSsnInput({
           data-lpignore="true"
           data-1p-ignore="true"
           data-bwignore="true"
-          required={required}
+          required={effectivelyRequired}
+          disabled={provideByPhone}
           maxLength={11}
-          value={value}
+          value={provideByPhone ? "" : value}
           onBlur={() => setTouched(true)}
           onChange={(e) => onChange(formatSsn(e.target.value))}
-          placeholder="XXX-XX-XXXX"
+          placeholder={
+            provideByPhone
+              ? lang === "ko"
+                ? "공인 에이전트와 전화 통화로 직접 전달"
+                : "Will provide directly by phone with licensed agent"
+              : "XXX-XX-XXXX"
+          }
           aria-invalid={showError}
           className={`${FORM_INPUT_CLASS} pr-24 font-mono tracking-wider ${
+            provideByPhone ? "bg-slate-100 text-slate-500 cursor-not-allowed font-sans tracking-normal" : ""
+          } ${
             showError ? "border-red-400 focus:ring-red-400 focus:border-red-400" : ""
           }`}
         />
-        <button
-          type="button"
-          onClick={() => setRevealed((prev) => !prev)}
-          className="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer"
-          aria-label={revealed ? "Hide Social Security Number" : "Show Social Security Number"}
-        >
-          {revealed ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-          <span>{revealed ? (lang === "ko" ? "숨기기" : "Hide") : lang === "ko" ? "보기" : "Show"}</span>
-        </button>
+        {!provideByPhone && (
+          <button
+            type="button"
+            onClick={() => setRevealed((prev) => !prev)}
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer"
+            aria-label={revealed ? "Hide Social Security Number" : "Show Social Security Number"}
+          >
+            {revealed ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+            <span>{revealed ? (lang === "ko" ? "숨기기" : "Hide") : lang === "ko" ? "보기" : "Show"}</span>
+          </button>
+        )}
       </div>
+      {allowProvideByPhone && onProvideByPhoneChange && (
+        <label className="mt-2 inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={provideByPhone}
+            onChange={(e) => {
+              onProvideByPhoneChange(e.target.checked);
+              if (e.target.checked) onChange("");
+            }}
+            className="h-4 w-4 rounded border-slate-300 text-brand-teal focus:ring-brand-teal cursor-pointer"
+          />
+          <span>
+            {lang === "ko"
+              ? "온라인 입력 대신 담당 공인 에이전트에게 전화로 SSN을 직접 전달하겠습니다."
+              : "I prefer to provide my SSN directly by phone with my licensed agent."}
+          </span>
+        </label>
+      )}
       {showError ? (
         <p className="mt-1 text-xs text-red-600 flex items-center gap-1">
           <AlertCircle className="w-3.5 h-3.5 shrink-0" />
@@ -318,7 +354,7 @@ export function ConsentAndSignature({
           />
           <span className="text-xs sm:text-sm text-slate-700 leading-relaxed">
             {lang === "ko"
-              ? "본인은 Ultra Pro One Insurance Solutions (CDI #6020496)의 공인 에이전트가 건강보험 견적, 자격 확인 및 가입 신청을 진행하기 위해 본인의 기밀 정보(SSN, 생년월일, 건강 및 소득 정보 포함)를 암호화된 방식으로 수신 및 처리하는 것에 동의합니다. *"
+              ? "[필수] 본인은 Ultra Pro One Insurance Solutions(CDI #6020496)의 공인 에이전트가 건강보험 견적, 자격 확인 및 가입 신청을 진행하기 위해 본인의 기밀 정보(SSN, 생년월일, 건강 및 소득 정보 포함)를 암호화된 방식으로 수신 및 처리하는 것에 동의합니다."
               : "I authorize Ultra Pro One Insurance Solutions (California License CDI #6020496) and its licensed agents to receive and use my confidential information (including SSN, date of birth, and coverage details) solely for quoting, eligibility verification, and submitting my health insurance application. *"}
           </span>
         </label>
@@ -333,7 +369,7 @@ export function ConsentAndSignature({
           />
           <span className="text-xs sm:text-sm text-slate-700 leading-relaxed">
             {lang === "ko"
-              ? "본인은 본 신청서에 기재한 모든 정보가 사실이며 정확함을 확인하고, 아래에 입력하는 성명이 법적 전자 서명(ESIGN Act / UETA)으로 효력을 가짐에 동의합니다. *"
+              ? "[필수] 본인은 본 신청서에 기재한 모든 정보가 사실이며 정확함을 확인하고, 아래에 입력하는 성명이 법적 전자 서명(ESIGN Act / UETA)으로 효력을 가짐에 동의합니다."
               : "I attest that all information provided in this application is true, accurate, and complete to the best of my knowledge, and I agree that typing my full legal name below constitutes my binding electronic signature under the federal ESIGN Act and California UETA. *"}
           </span>
         </label>
@@ -342,7 +378,7 @@ export function ConsentAndSignature({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
         <div className="sm:col-span-2">
           <label htmlFor="electronic-signature" className={FORM_LABEL_CLASS}>
-            {lang === "ko" ? "전자 서명 (법적 성명 정자 입력) *" : "Electronic Signature (Type Full Legal Name) *"}
+            {lang === "ko" ? "전자 서명 (법적 영문 성명 입력) *" : "Electronic Signature (Type Full Legal Name) *"}
           </label>
           <input
             id="electronic-signature"
@@ -351,7 +387,7 @@ export function ConsentAndSignature({
             autoComplete="off"
             value={signatureName}
             onChange={(e) => onSignatureNameChange(e.target.value)}
-            placeholder={lang === "ko" ? "예: Hong Gil Dong / John A. Doe" : "e.g. John A. Doe"}
+            placeholder={lang === "ko" ? "예: Gil Dong Hong" : "e.g. John A. Doe"}
             className={`${FORM_INPUT_CLASS} font-serif italic text-base`}
           />
         </div>

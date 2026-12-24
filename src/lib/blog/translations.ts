@@ -70,14 +70,14 @@ export const BLOG_UI_TRANSLATIONS = {
     heroTitlePrefix: "Medical Insurance",
     heroTitleHighlight: "Resource Center",
     heroDesc:
-      "Clear, source-verified guides on Medicare, Affordable Care Act Marketplace plans, Covered California subsidies, deductibles, claims, and small business group benefits—written for consumers, updated every weekday.",
+      "Clear, advisor-reviewed guides on Medicare, Covered California subsidies, deductibles, claims, and small business group benefits—written in plain English and Korean for California residents.",
     searchPlaceholder: "Search Medicare Part D, deductibles, COBRA, Covered California, EOB...",
     searchAriaLabel: "Search medical insurance articles",
     clearSearch: "Clear search",
     allTopics: "All Topics",
-    emptyTitle: "Daily Medical Insurance Guides Launching Soon",
+    emptyTitle: "California Health Insurance Guides",
     emptyDesc:
-      "Our automated weekday publishing schedule (Monday through Friday at 6:00 AM PT) delivers a new fact-checked health insurance guide every weekday. Have an urgent question about Medicare, Covered California, or Group Health?",
+      "Our licensed California advisors are preparing in-depth guides for this resource center. In the meantime, explore our core coverage breakdowns below or schedule a free 1-on-1 consultation.",
     emptyPrimaryBtn: "Book Free 1-on-1 Consultation",
     emptySecondaryBtn: "Contact Our Agency",
     featuredEyebrow: "Editorially Verified Highlights",
@@ -100,10 +100,10 @@ export const BLOG_UI_TRANSLATIONS = {
     exploreMedicare: "Medicare Solutions (Age 65+)",
     exploreCoveredCa: "Covered California & ACA",
     exploreGroupHealth: "Small Business Group Plans",
-    topicsEyebrow: "Comprehensive Health Insurance Library",
-    topicsTitle: "Browse All 34 Insurance Topics",
+    topicsEyebrow: "Health Insurance Library",
+    topicsTitle: "Browse Insurance Topics",
     topicsDesc:
-      "Our editorial pipeline rotates across all core medical insurance topics every weekday to cover federal rules, state guidelines, and real-world consumer questions.",
+      "Explore consumer guides covering federal rules, California guidelines, and real-world health coverage questions.",
     bottomCtaHeading: "Still Have Questions About Your Coverage?",
     bottomCtaDesc:
       "Navigating Medicare enrollment windows, Covered California income subsidies, or employer group options does not have to be confusing. Speak with a licensed broker at Ultra Pro One Insurance Solutions for personalized, zero-fee guidance.",
@@ -116,9 +116,9 @@ export const BLOG_UI_TRANSLATIONS = {
     readGuide: "Read Guide",
     // CategoryPage
     allCategories: "All Categories",
-    upcomingCategoryPrefix: "Upcoming Guides in",
+    upcomingCategoryPrefix: "Guides in",
     upcomingCategoryDesc:
-      "New fact-checked articles rotate into this category during our Monday–Friday 6:00 AM PT publishing schedule. Need personalized answers right now?",
+      "Advisor-reviewed guides for this topic are coming soon. Need personalized answers about your California health plan right now?",
     speakWithAdvisor: "Speak With a Licensed Advisor",
     moreTopicsIn: "More Topics in",
     categoryCtaHeadingPrefix: "Need Personalized Help With",
@@ -188,14 +188,14 @@ export const BLOG_UI_TRANSLATIONS = {
     heroTitlePrefix: "건강보험 블로그",
     heroTitleHighlight: "& 리소스 센터",
     heroDesc:
-      "메디케어, 오바마케어(ACA), 커버드 캘리포니아 정부 보조금, 디덕터블, 보험 청구 및 소규모 기업 단체 건강보험까지 — 평일마다 업데이트되는 정확하고 검증된 건강보험 가이드를 만나보세요.",
+      "메디케어, 커버드 캘리포니아 정부 보조금, 디덕터블, 보험 청구 및 소규모 기업 단체 건강보험까지 — 캘리포니아 주민을 위해 공인 전문가가 검토한 건강보험 가이드를 제공합니다.",
     searchPlaceholder: "메디케어 파트 D, 디덕터블, COBRA, 커버드 캘리포니아, EOB 검색...",
     searchAriaLabel: "건강보험 블로그 글 검색",
     clearSearch: "검색어 지우기",
     allTopics: "전체 주제",
-    emptyTitle: "평일 매일 업데이트되는 건강보험 블로그 가이드 준비 중",
+    emptyTitle: "캘리포니아 건강보험 가이드",
     emptyDesc:
-      "매주 월요일~금요일 오전 6시(태평양 표준시)마다 사실 검증을 거친 새로운 건강보험 가이드가 게시됩니다. 메디케어, 커버드 캘리포니아 또는 기업 단체보험에 대해 지금 바로 궁금한 점이 있으신가요?",
+      "캘리포니아 공인 브로커가 검토한 상세 건강보험 가이드를 준비 중입니다. 아래 핵심 보험 안내 페이지를 둘러보시거나 무료 1:1 상담을 예약해 보세요.",
     emptyPrimaryBtn: "무료 1:1 맞춤 상담 예약하기",
     emptySecondaryBtn: "에이전시에 문의하기",
     featuredEyebrow: "편집팀 검증 핵심 콘텐츠",
@@ -218,10 +218,10 @@ export const BLOG_UI_TRANSLATIONS = {
     exploreMedicare: "메디케어 솔루션 (65세 이상)",
     exploreCoveredCa: "커버드 캘리포니아 & ACA",
     exploreGroupHealth: "소규모 기업 단체 건강보험",
-    topicsEyebrow: "건강보험 종합 지식 라이브러리",
-    topicsTitle: "전체 34개 건강보험 주제 보기",
+    topicsEyebrow: "건강보험 지식 라이브러리",
+    topicsTitle: "건강보험 주제별 보기",
     topicsDesc:
-      "연방 규정, 캘리포니아 주정부 가이드라인 및 실질적인 소비자 질문을 다루기 위해 평일마다 핵심 건강보험 주제를 순환하여 게시합니다.",
+      "연방 규정, 캘리포니아 주정부 가이드라인 및 실질적인 소비자 질문을 다루는 건강보험 가이드를 살펴보세요.",
     bottomCtaHeading: "보험 가입이나 플랜 선택에 아직 궁금한 점이 있으신가요?",
     bottomCtaDesc:
       "메디케어 등록 기간, 커버드 캘리포니아 소득 보조금, 직장 단체보험 비교가 어렵게 느껴지실 필요가 없습니다. 울트라 프로 원 보험 솔루션의 공인 한국어 상담 브로커와 수수료 없이 상담하세요.",
@@ -234,9 +234,9 @@ export const BLOG_UI_TRANSLATIONS = {
     readGuide: "가이드 읽기",
     // CategoryPage
     allCategories: "전체 카테고리",
-    upcomingCategoryPrefix: "곧 게시될 가이드:",
+    upcomingCategoryPrefix: "가이드 준비 중:",
     upcomingCategoryDesc:
-      "매주 월요일~금요일 오전 6시(PT) 정기 발행 일정에 따라 이 카테고리의 검증된 새 글이 순차적으로 업로드됩니다. 지금 바로 맞춤 답변이 필요하신가요?",
+      "이 주제의 상세 건강보험 가이드가 곧 공개됩니다. 지금 바로 맞춤 답변이 필요하신가요?",
     speakWithAdvisor: "공인 전문가와 무료 상담하기",
     moreTopicsIn: "관련 주제 더 보기:",
     categoryCtaHeadingPrefix: "",

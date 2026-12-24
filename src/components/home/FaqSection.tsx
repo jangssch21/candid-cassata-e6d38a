@@ -81,7 +81,7 @@ export default function FaqSection({ onOpenConsultation, lang = "en" }: FaqSecti
           <span className="text-xs font-bold uppercase tracking-wider text-brand-teal px-3 py-1 bg-brand-teal-50 rounded-full border border-brand-teal-200">
             {t.faqTag}
           </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mt-3">
+          <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight mt-3">
             {t.faqTitle}
           </h2>
           <p className="text-slate-600 text-sm sm:text-base mt-3">
@@ -130,9 +130,9 @@ export default function FaqSection({ onOpenConsultation, lang = "en" }: FaqSecti
             <h4 className="font-bold text-slate-900 text-base">
               {lang === "ko" ? "더 궁금하신 점이 있으신가요?" : "Still have specific questions?"}
             </h4>
-            <p className="text-xs sm:text-sm text-slate-500">
+            <p className="text-xs sm:text-sm text-slate-600">
               {lang === "ko"
-                ? "캘리포니아 공인 에이전트와 직접 통화하세요 — 부담 없는 100% 무료 상담."
+                ? "캘리포니아 공인 한국어 에이전트가 부담 없이 무료로 직접 답변해 드립니다."
                 : "Speak directly with a licensed California agent—no pressure, just answers."}
             </p>
           </div>

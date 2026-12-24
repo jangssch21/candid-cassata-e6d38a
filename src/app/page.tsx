@@ -5,6 +5,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import Hero from "@/components/home/Hero";
 import Pillars from "@/components/home/Pillars";
+import CarrierShowcase from "@/components/home/CarrierShowcase";
 import WhyChooseUs from "@/components/home/WhyChooseUs";
 import QuoteWizard from "@/components/home/QuoteWizard";
 import FaqSection from "@/components/home/FaqSection";
@@ -42,6 +43,9 @@ export default function HomePage() {
 
         {/* 2. Deep Dive into 3 Core Consulting Pillars (Medicare, Covered CA, Group Health) */}
         <Pillars lang={lang} onOpenConsultation={handleOpenConsultation} />
+
+        {/* 2b. Contracted California Carrier Network & Licensing Verification */}
+        <CarrierShowcase lang={lang} />
 
         {/* 3. The Independent Broker Advantage vs. DIY */}
         <WhyChooseUs />

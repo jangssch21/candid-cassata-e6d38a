@@ -49,7 +49,18 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ["var(--font-inter)", "system-ui", "-apple-system", "sans-serif"],
+        sans: [
+          '"Plus Jakarta Sans"',
+          '"Inter"',
+          '"Segoe UI"',
+          '"Noto Sans KR"',
+          "system-ui",
+          "-apple-system",
+          "BlinkMacSystemFont",
+          '"Helvetica Neue"',
+          "Arial",
+          "sans-serif",
+        ],
       },
       boxShadow: {
         soft: "0 4px 20px -2px rgba(12, 31, 56, 0.08)",

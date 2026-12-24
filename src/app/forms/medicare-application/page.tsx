@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import { Lock, Loader2, Plus, Trash2, AlertCircle } from "lucide-react";
 import SecureFormShell from "@/components/forms/SecureFormShell";
 import {
@@ -47,6 +47,7 @@ function createInitialState() {
     dateOfBirth: "",
     gender: "",
     ssn: "",
+    ssnByPhone: false,
     phone: "",
     email: "",
     preferredLanguage: "English",
@@ -80,17 +81,31 @@ function createInitialState() {
 export default function MedicareApplicationFormPage() {
   const { lang } = useLanguage();
   const [form, setForm] = useState(createInitialState);
+  const [langTouched, setLangTouched] = useState(false);
   const [medications, setMedications] = useState<MedicationItem[]>([]);
   const [encryptionReady, setEncryptionReady] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [submissionResult, setSubmissionResult] = useState<SecureSubmissionResult | null>(null);
 
+  useEffect(() => {
+    if (!langTouched) {
+      setForm((prev) => ({
+        ...prev,
+        preferredLanguage: lang === "ko" ? "Korean" : "English",
+      }));
+    }
+  }, [lang, langTouched]);
+
   const handleClearAllData = useCallback(() => {
-    setForm(createInitialState());
+    setForm({
+      ...createInitialState(),
+      preferredLanguage: lang === "ko" ? "Korean" : "English",
+    });
+    setLangTouched(false);
     setMedications([]);
     setErrorMessage(null);
-  }, []);
+  }, [lang]);
 
   const addMedication = () => {
     setMedications((prev) => [
@@ -122,11 +137,11 @@ export default function MedicareApplicationFormPage() {
       return;
     }
 
-    if (!isValidSsn(form.ssn)) {
+    if (!form.ssnByPhone && !isValidSsn(form.ssn)) {
       setErrorMessage(
         lang === "ko"
-          ? "유효한 9자리 소셜 시큐리티 번호(SSN)를 입력해 주세요."
-          : "Please enter a valid 9-digit Social Security Number (XXX-XX-XXXX)."
+          ? "유효한 9자리 소셜 시큐리티 번호(SSN)를 입력하거나 전화 전달 옵션을 선택해 주세요."
+          : "Please enter a valid 9-digit Social Security Number (XXX-XX-XXXX) or select the option to provide it by phone."
       );
       return;
     }
@@ -178,7 +193,7 @@ export default function MedicareApplicationFormPage() {
           lastName: form.lastName.trim(),
           dateOfBirth: form.dateOfBirth,
           gender: form.gender,
-          ssn: form.ssn,
+          ssn: form.ssnByPhone ? "Applicant prefers to provide SSN by phone" : form.ssn,
           phone: form.phone,
           email: form.email.trim(),
           preferredLanguage: form.preferredLanguage,
@@ -236,8 +251,8 @@ export default function MedicareApplicationFormPage() {
 
   return (
     <SecureFormShell
-      formTitleEn="Medicare Application Form"
-      formTitleKo="메디케어 신청서 (Medicare Application Form)"
+      formTitleEn="Medicare Application"
+      formTitleKo="메디케어 신청서"
       subtitleEn="Confidential California Medicare Advantage (Part C), Medigap Supplement, and Part D enrollment intake form."
       subtitleKo="캘리포니아 메디케어 어드밴티지(파트 C), 서플리먼트(메디갭), 파트 D 처방약 가입을 위한 기밀 암호화 신청서입니다."
       badgeEn="Medicare Enrollment • Age 65+ & Eligible"
@@ -434,11 +449,14 @@ export default function MedicareApplicationFormPage() {
               <select
                 id="med-lang"
                 value={form.preferredLanguage}
-                onChange={(e) => setForm({ ...form, preferredLanguage: e.target.value })}
+                onChange={(e) => {
+                  setLangTouched(true);
+                  setForm({ ...form, preferredLanguage: e.target.value });
+                }}
                 className={FORM_INPUT_CLASS}
               >
-                <option value="English">English</option>
-                <option value="Korean">한국어 (Korean)</option>
+                <option value="Korean">{lang === "ko" ? "한국어 (Korean)" : "Korean (한국어)"}</option>
+                <option value="English">{lang === "ko" ? "영어 (English)" : "English"}</option>
                 <option value="Spanish">Español (Spanish)</option>
                 <option value="Other">{lang === "ko" ? "기타" : "Other"}</option>
               </select>
@@ -451,6 +469,9 @@ export default function MedicareApplicationFormPage() {
             value={form.ssn}
             onChange={(val) => setForm({ ...form, ssn: val })}
             required
+            allowProvideByPhone
+            provideByPhone={form.ssnByPhone}
+            onProvideByPhoneChange={(checked) => setForm({ ...form, ssnByPhone: checked })}
             lang={lang}
           />
 
