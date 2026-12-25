@@ -48,8 +48,8 @@ export default function ArticleCard({
     >
       <Link
         href={`/blog/${article.slug}`}
-        className={`relative block overflow-hidden bg-brand-navy-900 shrink-0 ${
-          featured ? "lg:w-5/12 aspect-[16/10] lg:aspect-auto" : "aspect-[16/9] w-full"
+        className={`relative block overflow-hidden bg-brand-navy-900 shrink-0 aspect-[16/9] ${
+          featured ? "w-full lg:w-[calc(50%-13px)]" : "w-full"
         }`}
       >
         <img
@@ -73,8 +73,16 @@ export default function ArticleCard({
         </div>
       </Link>
 
-      <div className={`p-6 flex flex-col flex-grow ${featured ? "lg:p-8 justify-center" : ""}`}>
-        <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 mb-3">
+      <div
+        className={`flex flex-col flex-grow min-w-0 ${
+          featured ? "p-6 lg:p-5 xl:p-7" : "p-6"
+        }`}
+      >
+        <div
+          className={`flex flex-wrap items-center gap-3 text-xs text-slate-500 ${
+            featured ? "mb-2 xl:mb-3" : "mb-3"
+          }`}
+        >
           <span className="inline-flex items-center gap-1">
             <Calendar className="w-3.5 h-3.5 text-brand-teal" />
             <time dateTime={article.publishedAt}>
@@ -99,17 +107,29 @@ export default function ArticleCard({
 
         <h3
           className={`font-extrabold text-brand-navy group-hover:text-brand-teal transition-colors leading-snug ${
-            featured ? "text-2xl sm:text-3xl mb-3" : "text-lg sm:text-xl mb-2.5"
+            featured
+              ? "text-2xl lg:text-xl xl:text-[1.625rem] mb-2 xl:mb-2.5 line-clamp-3"
+              : "text-lg sm:text-xl mb-2.5"
           }`}
         >
           <Link href={`/blog/${article.slug}`}>{displayTitle}</Link>
         </h3>
 
-        <p className="text-slate-600 text-sm leading-relaxed mb-5 line-clamp-3 flex-grow">
+        <p
+          className={`text-slate-600 text-sm leading-relaxed flex-grow ${
+            featured
+              ? "mb-4 lg:mb-3 xl:mb-4 line-clamp-3 lg:line-clamp-2 xl:line-clamp-3"
+              : "mb-5 line-clamp-3"
+          }`}
+        >
           {displayExcerpt}
         </p>
 
-        <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+        <div
+          className={`border-t border-slate-100 flex items-center justify-between gap-3 ${
+            featured ? "pt-3 xl:pt-4" : "pt-4"
+          }`}
+        >
           <div className="text-xs text-slate-500 truncate">
             {ui.byPrefix} <span className="font-semibold text-slate-700">{article.authorName}</span>
           </div>
