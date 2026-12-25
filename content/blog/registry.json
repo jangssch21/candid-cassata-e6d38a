@@ -1,9 +1,10 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-24T19:27:32.403Z",
+  "updatedAt": "2026-12-25T19:15:17.478Z",
   "publishedSlugs": [
     "turning-65-and-enrolling-in-medicare-initial-enrollment-rules-deadlines-and",
-    "how-aca-marketplace-subsidies-and-cost-sharing-reductions-lower-your-monthl"
+    "how-aca-marketplace-subsidies-and-cost-sharing-reductions-lower-your-monthl",
+    "health-insurance-deductibles-explained-embedded-vs-aggregate-rules-and-what"
   ],
   "stagingSlugs": [
     "turning-65-and-enrolling-in-medicare-initial-enrollment-rules-deadlines-and",
@@ -15,14 +16,17 @@
   ],
   "publishedTitles": [
     "Turning 65 and Enrolling in Medicare: Initial Enrollment Rules, Deadlines, and Penalty Prevention",
-    "How ACA Marketplace Subsidies and Cost-Sharing Reductions Lower Your Health Costs"
+    "How ACA Marketplace Subsidies and Cost-Sharing Reductions Lower Your Health Costs",
+    "Health Insurance Deductibles Explained: Embedded vs. Aggregate Rules"
   ],
   "categoryLastUsed": {
     "medicare": "2026-12-23T20:20:56.472Z",
-    "marketplace-health-insurance": "2026-12-24T19:27:32.403Z"
+    "marketplace-health-insurance": "2026-12-24T19:27:32.403Z",
+    "health-insurance-deductibles": "2026-12-25T19:15:17.477Z"
   },
   "completedBatchDates": [
     "2026-12-23",
-    "2026-12-24"
+    "2026-12-24",
+    "2026-12-25"
   ]
 }

@@ -1,0 +1,59 @@
+{
+  "runId": "2026-12-25-production-1798226057349",
+  "batchDateLA": "2026-12-25",
+  "dayOfWeekLA": "Friday",
+  "startedAt": "2026-12-25T19:14:17.308Z",
+  "completedAt": "2026-12-25T19:15:17.480Z",
+  "mode": "production",
+  "status": "completed",
+  "targetCount": 1,
+  "publishedCount": 1,
+  "heldForReviewCount": 0,
+  "failedCount": 0,
+  "articles": [
+    {
+      "slug": "health-insurance-deductibles-explained-embedded-vs-aggregate-rules-and-what",
+      "title": "Health Insurance Deductibles Explained: Embedded vs. Aggregate Rules",
+      "category": "health-insurance-deductibles",
+      "status": "published",
+      "qualityScore": 100,
+      "wordCount": 2052,
+      "url": "https://ultraproone.com/blog/health-insurance-deductibles-explained-embedded-vs-aggregate-rules-and-what"
+    }
+  ],
+  "sitemapUpdated": true,
+  "publishedUrls": [
+    "https://ultraproone.com/blog/health-insurance-deductibles-explained-embedded-vs-aggregate-rules-and-what"
+  ],
+  "notes": [],
+  "tokenUsage": {
+    "calls": 4,
+    "promptTokens": 10428,
+    "outputTokens": 12296,
+    "thoughtTokens": 0,
+    "totalTokens": 22724,
+    "byStage": {
+      "generate": {
+        "calls": 1,
+        "promptTokens": 928,
+        "outputTokens": 4149,
+        "thoughtTokens": 0,
+        "totalTokens": 5077
+      },
+      "fact-check": {
+        "calls": 1,
+        "promptTokens": 3128,
+        "outputTokens": 10,
+        "thoughtTokens": 0,
+        "totalTokens": 3138
+      },
+      "translate-ko": {
+        "calls": 2,
+        "promptTokens": 6372,
+        "outputTokens": 8137,
+        "thoughtTokens": 0,
+        "totalTokens": 14509
+      }
+    }
+  }
+}
